@@ -32,10 +32,11 @@ public class UserCouponService {
      * method: useCoupon
      * method: 쿠폰 사용 처리
      */
-    public void useCoupon(Long userId, Long couponId) {
+    public DomainUserCoupon useCoupon(Long userId, Long couponId) {
         DomainUserCoupon userCoupon = this.getUseCoupon(userId, couponId);
         userCoupon.usedCoupon();
         repository.updateUserCoupon(new UpdateUserCoupon(userId, couponId, userCoupon.getIsUsed()));
+        return userCoupon;
     }
 
 

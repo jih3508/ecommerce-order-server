@@ -89,6 +89,7 @@ class UserCouponServiceTest {
 
         DomainUserCoupon result = service.getUseCoupon(1L, 1L);
 
-        assertThat(result).isEqualTo(coupon);
+        // 저장소가 돌려준 사용자 쿠폰을 그대로 돌려준다(이전에는 쿠폰 엔티티와 비교하고 있었음)
+        assertThat(result).isSameAs(expected);
     }
 }

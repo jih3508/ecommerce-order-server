@@ -34,6 +34,8 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-web")
+	// @Valid 요청 검증을 실제로 동작시키려면 필요(없으면 검증 어노테이션이 무시됨)
+	implementation("org.springframework.boot:spring-boot-starter-validation")
 
 	// redis
 	implementation("org.springframework.boot:spring-boot-starter-data-redis")

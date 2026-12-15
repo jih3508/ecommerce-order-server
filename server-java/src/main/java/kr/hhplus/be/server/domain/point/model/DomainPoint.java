@@ -22,18 +22,23 @@ public class DomainPoint {
     private BigDecimal point;
 
     public void charge(BigDecimal amount) {
-        this.point = this.point.add(amount);
-        if(point.compareTo(amount) <= 0){
+        // 충전 금액을 먼저 검증한다(이전에는 더한 뒤 합계와 비교해 음수 충전이 통과했음)
+        if(amount == null || amount.compareTo(BigDecimal.ONE) < 0){
             throw new ApiExceptionResponse(HttpStatus.BAD_REQUEST, "충전 포인트 금액이 1원 이상이여야 합니다.");
         }
 
-        if(point.compareTo(MAX_POINT) > 0) {
+        BigDecimal charged = this.point.add(amount);
+        if(charged.compareTo(MAX_POINT) > 0) {
             throw new ApiExceptionResponse(HttpStatus.BAD_REQUEST, "충전후 포인트가 한도 초과 되었습니다.");
         }
+        this.point = charged;
     }
 
 
     public void use(BigDecimal amount) {
+        if(amount == null || amount.signum() < 0) {
+            throw new ApiExceptionResponse(HttpStatus.BAD_REQUEST, "사용 금액이 올바르지 않습니다.");
+        }
         if(point.compareTo(amount) < 0) {
             throw new ApiExceptionResponse(HttpStatus.BAD_REQUEST, "잔액 부족이 부족합니다. 충전후 결제 요청 드립니다.");
         }

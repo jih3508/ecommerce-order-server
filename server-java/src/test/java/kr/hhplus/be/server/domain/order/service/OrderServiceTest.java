@@ -1,5 +1,9 @@
 package kr.hhplus.be.server.domain.order.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import kr.hhplus.be.server.domain.order.model.CreateOrderProductHistory;
+import kr.hhplus.be.server.domain.order.model.DomainOrderItem;
+import kr.hhplus.be.server.domain.order.model.DomainOrder;
 import kr.hhplus.be.server.domain.order.model.CreateOrder;
 import kr.hhplus.be.server.infrastructure.order.entity.Order;
 import kr.hhplus.be.server.infrastructure.order.entity.OrderItem;
@@ -58,11 +62,24 @@ class OrderServiceTest {
         List<CreateOrder.OrderItem> orderItems = List.of(orderItem1, orderItem2, orderItem3);
         order.setOrderItems(orderItems);
 
+        DomainOrder saved = DomainOrder.builder()
+                .id(10L)
+                .userId(1L)
+                .orderNumber(order.getOrderNumber())
+                .build();
+        saved.addItems(List.of(
+                DomainOrderItem.builder().orderId(10L).productId(1L).quantity(1).build(),
+                DomainOrderItem.builder().orderId(10L).productId(2L).quantity(3).build(),
+                DomainOrderItem.builder().orderId(10L).productId(3L).quantity(2).build()));
+        when(repository.create(order)).thenReturn(saved);
+
         //when
-        service.create(order);
+        DomainOrder result = service.create(order);
 
         // then
-        verify(repository, times(1)).create(order);
+        assertThat(result).isSameAs(saved);
+        verify(repository, times(1)).create(order); // 주문은 한 번만 저장
+        verify(historyRepository, times(3)).create(any(CreateOrderProductHistory.class));
 
 
     }

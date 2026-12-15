@@ -30,7 +30,7 @@ class DomainUserCouponTest {
                 .discountPrice(new BigDecimal(5_000))
                 .startDateTime(LocalDateTime.of(2025, 1, 30, 0, 0))
                 .endDateTime(LocalDateTime.of(2025, 3, 30, 12, 12))
-                .isUsed(false)
+                .isUsed(true)
                 .build();
 
         assertThatThrownBy(()-> coupon.usedCoupon())
@@ -51,11 +51,11 @@ class DomainUserCouponTest {
                 .discountPrice(new BigDecimal(5_000))
                 .startDateTime(LocalDateTime.of(2025, 1, 30, 0, 0))
                 .endDateTime(LocalDateTime.of(2025, 3, 30, 12, 12))
-                .isUsed(true)
+                .isUsed(false)
                 .build();
 
         coupon.usedCoupon();
-        assertThat(coupon.getIsUsed()).isFalse();
+        assertThat(coupon.getIsUsed()).isTrue();
     }
 
     @Test

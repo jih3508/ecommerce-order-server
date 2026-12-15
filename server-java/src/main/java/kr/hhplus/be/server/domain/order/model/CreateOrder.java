@@ -38,10 +38,11 @@ public class CreateOrder {
 
         // 상품 계산
         if(userCoupon != null) {
-            BigDecimal discount = userCoupon.getDiscountPrice(totalPrice);
-            this.discountPrice = totalPrice.subtract(this.discountPrice.add(discount));
-            this.totalPrice = this.totalPrice.add(discount);
-            totalPrice = discount;
+            // getDiscountPrice는 할인 적용 후 금액을 돌려준다
+            BigDecimal discounted = userCoupon.getDiscountPrice(totalPrice);
+            this.discountPrice = this.discountPrice.add(totalPrice.subtract(discounted));
+            this.totalPrice = this.totalPrice.add(discounted);
+            totalPrice = discounted;
 
         }else{
             this.totalPrice = this.totalPrice.add(totalPrice);

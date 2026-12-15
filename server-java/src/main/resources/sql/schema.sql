@@ -106,8 +106,9 @@ create table user_coupon
         primary key,
     user_id          bigint                               not null comment '유저 FK',
     coupon_id        bigint                               not null comment '쿠폰 FK',
-    is_used          tinyint(1) default 1                 not null comment '사용여부',
-    issued_date_time datetime   default CURRENT_TIMESTAMP not null comment '발급 일시'
+    is_used          tinyint(1) default 0                 not null comment '사용여부(1 = 사용함)',
+    issued_date_time datetime   default CURRENT_TIMESTAMP not null comment '발급 일시',
+    constraint uk_user_coupon unique (user_id, coupon_id)
 )
     comment '사용자 쿠폰';
 

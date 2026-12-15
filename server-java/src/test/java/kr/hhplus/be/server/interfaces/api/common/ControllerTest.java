@@ -11,6 +11,8 @@ import kr.hhplus.be.server.interfaces.api.product.ProductController;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import kr.hhplus.be.server.domain.user.service.UserService;
+import kr.hhplus.be.server.application.order.OrderFacade;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(controllers = {
@@ -27,14 +29,22 @@ public abstract class ControllerTest {
     @Autowired
     public ObjectMapper objectMapper;
 
+    // 하위 테스트가 같이 쓰는 목. 하위 클래스에서 다시 선언하면 중복 오류가 나므로 여기서만 선언한다
     @MockitoBean
-    private PointFacade pointFacade;
+    protected PointFacade pointFacade;
 
     @MockitoBean
-    private ProductFacade productFacade;
+    protected ProductFacade productFacade;
 
     @MockitoBean
-    private CouponFacade couponFacade;
+    protected CouponFacade couponFacade;
+
+    @MockitoBean
+    protected OrderFacade orderFacade;
+
+    // UserValidationInterceptor가 필요로 함
+    @MockitoBean
+    protected UserService userService;
 
 
 }

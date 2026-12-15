@@ -46,11 +46,11 @@ class UserCouponTest {
         UserCoupon userCoupon = UserCoupon.builder()
                 .userId(user.getId())
                 .couponId(coupon.getId())
-                .isUsed(true)
+                .isUsed(false)
                 .build();
 
         userCoupon.usedCoupon();
 
-        assertThat(userCoupon.getIsUsed()).isFalse();
+        assertThat(userCoupon.getIsUsed()).isTrue();
     }
 }

@@ -15,6 +15,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import java.math.BigDecimal;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -25,8 +26,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class CouponControllerTest extends ControllerTest {
 
 
-    @MockitoBean
-    private CouponFacade couponFacade;
 
     @Test
     @DisplayName("쿠폰 개수 부족해서 발급 실패 한다.")
@@ -43,11 +42,11 @@ class CouponControllerTest extends ControllerTest {
         CouponIssueCommand command = CouponIssueCommand.of(userId, couponId);
 
         doThrow(new ApiExceptionResponse(HttpStatus.BAD_REQUEST, "발급할 쿠폰이 없습니다."))
-                .when(couponFacade).issue(command);
+                .when(couponFacade).issue(argThat(c -> c.getUserId().equals(userId) && c.getCouponId().equals(couponId)));
 
 
         // when & then
-        mockMvc.perform(post("/coupons/issue/{userId}", userId)
+        mockMvc.perform(post("/api/coupons/issue/{userId}", userId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isBadRequest());
@@ -65,12 +64,12 @@ class CouponControllerTest extends ControllerTest {
         """;
 
         // when & then
-        mockMvc.perform(post("/coupons/issue/{userId}", userId)
+        mockMvc.perform(post("/api/coupons/issue/{userId}", userId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isOk());
 
-        verify(couponFacade, times(1)).issue(CouponIssueCommand.of(userId, couponId));
+        verify(couponFacade, times(1)).issue(argThat(c -> c.getUserId().equals(userId) && c.getCouponId().equals(couponId)));
     }
 
     @Test
@@ -108,7 +107,7 @@ class CouponControllerTest extends ControllerTest {
         when(couponFacade.getMeCoupons(userId)).thenReturn(couponList);
 
         // when & then
-        mockMvc.perform(get("/coupons/{userId}", userId))
+        mockMvc.perform(get("/api/coupons/{userId}", userId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("OK"))
                 .andExpect(jsonPath("$.data.length()").value(3))

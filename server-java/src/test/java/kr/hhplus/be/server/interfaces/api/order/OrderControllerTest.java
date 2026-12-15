@@ -21,8 +21,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class OrderControllerTest extends ControllerTest {
 
-    @MockitoBean
-    private OrderFacade orderFacade;
 
     @Test
     void 주문_정상_테스트() throws Exception {
@@ -42,7 +40,7 @@ class OrderControllerTest extends ControllerTest {
 
 
         // When & Then
-        mockMvc.perform(post("/orders/{userId}", userId)
+        mockMvc.perform(post("/api/orders/{userId}", userId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
                 .andExpect(status().isOk());
@@ -67,7 +65,7 @@ class OrderControllerTest extends ControllerTest {
 
 
         // When & Then
-        mockMvc.perform(post("/orders/{userId}", userId)
+        mockMvc.perform(post("/api/orders/{userId}", userId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
                 .andExpect(status().isBadRequest());
@@ -97,10 +95,10 @@ class OrderControllerTest extends ControllerTest {
                 .when(orderFacade).order(any(OrderCommand.class));
 
         // When & Then
-        mockMvc.perform(post("/orders/{userId}", userId)
+        mockMvc.perform(post("/api/orders/{userId}", userId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestJson))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isBadRequest()); // 업무 예외는 지정한 상태(400)로 응답한다
     }
 
 

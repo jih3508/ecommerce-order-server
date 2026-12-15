@@ -29,7 +29,8 @@ public class OrderService {
            CreateOrderProductHistory  history = new CreateOrderProductHistory(domainOrder.getId(), item.getProductId(), item.getQuantity());
            historyRepository.create(history);
         });
-        return repository.create(createOrder);
+        // 저장은 한 번만 한다(이전에는 create를 두 번 불러 주문이 두 건씩 저장됐음)
+        return domainOrder;
     }
 
 

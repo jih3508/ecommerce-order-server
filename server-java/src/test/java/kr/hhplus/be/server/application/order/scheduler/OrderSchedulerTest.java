@@ -1,10 +1,6 @@
 package kr.hhplus.be.server.application.order.scheduler;
 
-import kr.hhplus.be.server.domain.order.service.OrderService;
-import kr.hhplus.be.server.domain.order.vo.OrderHistoryProductGroupVo;
-import kr.hhplus.be.server.domain.product.model.DomainProduct;
-import kr.hhplus.be.server.domain.product.service.ProductRankService;
-import kr.hhplus.be.server.domain.product.service.ProductService;
+import kr.hhplus.be.server.application.order.OrderFacade;
 import kr.hhplus.be.server.interfaces.sceduler.order.OrderScheduler;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,41 +18,19 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class OrderSchedulerTest {
 
-    private static final Logger log = LoggerFactory.getLogger(OrderSchedulerTest.class);
-
     @InjectMocks
     private OrderScheduler scheduler;
 
     @Mock
-    private  OrderService orderService;
-
-    @Mock
-    private  ProductService productService;
-
-    @Mock
-    private  ProductRankService productRankService;
-
+    private OrderFacade facade;
 
     @Test
-    @DisplayName("랭킹이력 저장 테스트")
+    @DisplayName("매일 자정 스케줄러가 랭킹 갱신을 호출한다")
     void saveRank(){
-        // given
-        DomainProduct product = mock(DomainProduct.class);
-
-        OrderHistoryProductGroupVo groupVo1 = mock(OrderHistoryProductGroupVo.class);
-        OrderHistoryProductGroupVo groupVo2 = mock(OrderHistoryProductGroupVo.class);
-        OrderHistoryProductGroupVo groupVo3 = mock(OrderHistoryProductGroupVo.class);
-        OrderHistoryProductGroupVo groupVo4 = mock(OrderHistoryProductGroupVo.class);
-        List<OrderHistoryProductGroupVo> list = List.of(groupVo1, groupVo2, groupVo3, groupVo4);
-
-
         // when
-        when(productService.getProduct(anyLong())).thenReturn(product);
+        scheduler.makeRank();
 
-        //then
-        verify(productService, times(4)).getProduct(anyLong());
-        verify(productRankService, times(1)).save(anyList());
-
+        // then
+        verify(facade, times(1)).updateRank();
     }
-
 }

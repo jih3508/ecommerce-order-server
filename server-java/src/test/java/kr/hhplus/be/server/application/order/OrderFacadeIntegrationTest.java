@@ -309,7 +309,7 @@ class OrderFacadeIntegrationTest extends IntegrationTest {
         assertThat(score1).isEqualTo(item1.getQuantity());
 
         // 이벤트 Listner
-        verify(externalTransmissionService, times(1)).sendOrderData(any(DomainOrder.class));
+        verify(externalTransmissionService, timeout(10_000).times(1)).sendOrderData(any(DomainOrder.class));
 
     }
 
@@ -413,7 +413,7 @@ class OrderFacadeIntegrationTest extends IntegrationTest {
         assertThat(beforePoint.subtract(new BigDecimal(45_000))).isEqualTo(afterPoint);
 
         // 외부 플랫품 이벤트 리스너 동작 확인
-        verify(externalTransmissionService, times(1)).sendOrderData(any(DomainOrder.class));
+        verify(externalTransmissionService, timeout(10_000).times(1)).sendOrderData(any(DomainOrder.class));
     }
 
     @Test
@@ -468,7 +468,7 @@ class OrderFacadeIntegrationTest extends IntegrationTest {
         assertThat(pointHistories).isEmpty();
 
         // 외부 플랫품 이벤트 리스너 동작 확인
-        verify(externalTransmissionService, times(1)).sendOrderData(any(DomainOrder.class));
+        verify(externalTransmissionService, timeout(10_000).times(1)).sendOrderData(any(DomainOrder.class));
     }
 
     @Test
@@ -539,7 +539,7 @@ class OrderFacadeIntegrationTest extends IntegrationTest {
         assertThat(score3).isEqualTo(item3.getQuantity());
 
         // 외부 플랫품 이벤트 리스너 동작 확인
-        verify(externalTransmissionService, times(1)).sendOrderData(any(DomainOrder.class));
+        verify(externalTransmissionService, timeout(10_000).times(1)).sendOrderData(any(DomainOrder.class));
     }
 
 

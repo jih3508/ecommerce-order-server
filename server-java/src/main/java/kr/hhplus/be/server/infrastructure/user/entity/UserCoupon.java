@@ -9,7 +9,7 @@ import org.springframework.data.annotation.CreatedDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "user_coupon")
+@Table(name = "user_coupon", uniqueConstraints = @UniqueConstraint(name = "uk_user_coupon", columnNames = {"user_id", "coupon_id"}))
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 @ToString
@@ -46,11 +46,11 @@ public class UserCoupon {
     }
 
     public void usedCoupon() {
-        this.isUsed = false;
+        this.isUsed = true;
     }
 
     public static UserCoupon create(CreateUserCoupon createUserCoupon) {
-        return new UserCoupon(createUserCoupon.getUserId(), createUserCoupon.getCouponId(), true);
+        return new UserCoupon(createUserCoupon.getUserId(), createUserCoupon.getCouponId(), false);
     }
 
 }

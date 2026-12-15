@@ -88,6 +88,8 @@ class CouponServiceTest {
 
         //when
         when(couponRepository.findById(1L)).thenReturn(Optional.of(coupon));
+        // 저장소는 갱신된 쿠폰을 돌려준다(목이 null을 돌려주면 결과를 검증할 수 없음)
+        when(couponRepository.update(any(UpdateCoupon.class))).thenReturn(coupon);
         DomainCoupon result = service.issueCoupon(1L);
 
         //then

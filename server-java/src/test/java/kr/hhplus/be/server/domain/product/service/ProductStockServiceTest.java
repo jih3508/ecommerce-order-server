@@ -122,6 +122,7 @@ class ProductStockServiceTest {
         int quantity = 5;
 
         when(repository.findByProductId(1L)).thenReturn(Optional.of(stock));
+        when(repository.update(any())).thenReturn(stock);
         DomainProductStock result = service.delivering(1L, quantity);
 
         verify(repository, times(1)).update(any());

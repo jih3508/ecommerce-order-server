@@ -1,5 +1,6 @@
 package kr.hhplus.be.server.interfaces.api.coupon;
 
+import jakarta.validation.Valid;
 import kr.hhplus.be.server.application.coupon.CouponFacade;
 import kr.hhplus.be.server.application.coupon.CouponIssueCommand;
 import kr.hhplus.be.server.application.coupon.CouponMeCommand;
@@ -30,7 +31,7 @@ public class CouponController {
 
     @PostMapping("/issue/{userId}")
     public ApiResponse<String> issuedCoupon(@PathVariable("userId") Long userId,
-                                          @RequestBody CouponIssueRequest request) {
+                                          @Valid @RequestBody CouponIssueRequest request) {
 
         CouponIssueCommand command = CouponIssueCommand.of(userId, request.getCouponId());
         facade.issue(command);

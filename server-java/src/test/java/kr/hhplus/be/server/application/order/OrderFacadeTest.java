@@ -174,15 +174,16 @@ class OrderFacadeTest {
         // given
         DomainProduct product = mock(DomainProduct.class);
 
-        OrderHistoryProductGroupVo groupVo1 = mock(OrderHistoryProductGroupVo.class);
-        OrderHistoryProductGroupVo groupVo2 = mock(OrderHistoryProductGroupVo.class);
-        OrderHistoryProductGroupVo groupVo3 = mock(OrderHistoryProductGroupVo.class);
-        OrderHistoryProductGroupVo groupVo4 = mock(OrderHistoryProductGroupVo.class);
-        List<OrderHistoryProductGroupVo> list = List.of(groupVo1, groupVo2, groupVo3, groupVo4);
-
+        List<OrderHistoryProductGroupVo> list = List.of(
+                new OrderHistoryProductGroupVo(1L, 10),
+                new OrderHistoryProductGroupVo(2L, 8),
+                new OrderHistoryProductGroupVo(3L, 5),
+                new OrderHistoryProductGroupVo(4L, 1));
+        when(orderService.threeDaysOrderProductHistory()).thenReturn(list);
+        when(productService.getProduct(anyLong())).thenReturn(product);
 
         // when
-        when(productService.getProduct(anyLong())).thenReturn(product);
+        facade.updateRank();
 
         //then
         verify(productService, times(4)).getProduct(anyLong());

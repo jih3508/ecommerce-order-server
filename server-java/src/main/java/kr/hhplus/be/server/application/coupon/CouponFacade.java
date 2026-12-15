@@ -45,8 +45,9 @@ public class CouponFacade {
 
         }catch (RuntimeException e) {
 
-            // 중간에 실패 하면 다시 원복 시킴
+            // 중간에 실패하면 Redis 수량을 되돌리고, 실패를 호출한 쪽에 알린다
             service.resetCouponCounter(command.getCouponId());
+            throw e;
         }
 
     }

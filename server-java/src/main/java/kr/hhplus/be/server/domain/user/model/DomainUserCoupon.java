@@ -41,10 +41,10 @@ public class DomainUserCoupon {
     private LocalDateTime issuedDateTime;
 
     public void usedCoupon() {
-        if(!this.isUsed){
+        if(Boolean.TRUE.equals(this.isUsed)){
             throw new ApiExceptionResponse(HttpStatus.BAD_REQUEST, "이미 사용한 쿠폰 입니다.");
         }
-        this.isUsed = false;
+        this.isUsed = true;
     }
 
     public BigDecimal getDiscountPrice(BigDecimal price) {

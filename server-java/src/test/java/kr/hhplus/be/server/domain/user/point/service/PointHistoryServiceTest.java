@@ -17,6 +17,7 @@ import java.math.BigDecimal;
 
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.ArgumentMatchers.argThat;
 
 @ExtendWith(MockitoExtension.class)
 class PointHistoryServiceTest {
@@ -41,11 +42,13 @@ class PointHistoryServiceTest {
 
         // when
         service.chargeHistory(userId, amount);
-        CreatePointHistory result = CreatePointHistory.create(userId, amount, PointTransactionType.CHARGE);
+
 
 
         // then
-        verify(repository, times(1)).create(result);
+        // CreatePointHistory는 equals가 없어 값으로 비교한다
+        verify(repository, times(1)).create(argThat(h ->
+                h.getUserId().equals(userId) && h.getAmount().compareTo(amount) == 0 && h.getType() == PointTransactionType.CHARGE));
     }
 
     @Test
@@ -58,10 +61,12 @@ class PointHistoryServiceTest {
 
         // when
         service.useHistory(userId, amount);
-        CreatePointHistory result = CreatePointHistory.create(userId, amount, PointTransactionType.USE);
+
 
         //then
-        verify(repository, times(1)).create(result);
+        // CreatePointHistory는 equals가 없어 값으로 비교한다
+        verify(repository, times(1)).create(argThat(h ->
+                h.getUserId().equals(userId) && h.getAmount().compareTo(amount) == 0 && h.getType() == PointTransactionType.USE));
 
     }
 }

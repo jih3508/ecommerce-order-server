@@ -30,8 +30,6 @@ class PointControllerTest extends ControllerTest {
 
     private static final Logger log = LoggerFactory.getLogger(PointControllerTest.class);
 
-    @MockitoBean
-    private PointFacade pointFacade;
 
     @Test
     @DisplayName("없는 사용자 조회시 오류!!")
@@ -43,7 +41,7 @@ class PointControllerTest extends ControllerTest {
 
         // when & then
         mockMvc.perform(
-                get("/point/{userId}", userId))
+                get("/api/point/{userId}", userId))
                 .andDo(print())
                 .andExpect(status().isNotFound());
     }
@@ -58,7 +56,7 @@ class PointControllerTest extends ControllerTest {
 
         // when & then
         mockMvc.perform(
-                        get("/point/{userId}", userId))
+                        get("/api/point/{userId}", userId))
                 .andDo(print())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.amount").value(new BigDecimal(1_000_000)));
@@ -73,12 +71,12 @@ class PointControllerTest extends ControllerTest {
 
         // when & then
         mockMvc.perform(
-                post("/point/charge/{userId}", userId)
+                post("/api/point/charge/{userId}", userId)
                         .content(objectMapper.writeValueAsString(request))
                         .contentType(MediaType.APPLICATION_JSON)
                 )
                 .andDo(print())
-                .andExpect(status().isNotAcceptable());
+                .andExpect(status().isBadRequest());
                 //.andExpect(jsonPath("$.error").exists());
                 //.andExpect(jsonPath("$.message").value("충전 금액은 필수 값 입니다."));
 
@@ -94,11 +92,11 @@ class PointControllerTest extends ControllerTest {
         request.setAmount(BigDecimal.valueOf(amount));
 
         // when & then
-        mockMvc.perform(post("/point/charge/{userId}", userId)
+        mockMvc.perform(post("/api/point/charge/{userId}", userId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andDo(print())
-                .andExpect(status().isNotAcceptable());
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -115,7 +113,7 @@ class PointControllerTest extends ControllerTest {
 
         //when & then
 
-        mockMvc.perform(post("/point/charge/{userId}", userId)
+        mockMvc.perform(post("/api/point/charge/{userId}", userId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
                 .andDo(print())

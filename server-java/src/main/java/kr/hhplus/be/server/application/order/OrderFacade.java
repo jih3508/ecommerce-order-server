@@ -2,7 +2,6 @@ package kr.hhplus.be.server.application.order;
 
 import jakarta.transaction.Transactional;
 import kr.hhplus.be.server.common.dto.ApiExceptionResponse;
-import kr.hhplus.be.server.common.event.order.ExternalDataTransmissionPublisher;
 import kr.hhplus.be.server.common.lock.DistributedLock;
 import kr.hhplus.be.server.common.lock.LockStrategy;
 import kr.hhplus.be.server.common.lock.LockType;
@@ -22,6 +21,9 @@ import kr.hhplus.be.server.domain.user.model.DomainUserCoupon;
 import kr.hhplus.be.server.domain.user.service.UserCouponService;
 import kr.hhplus.be.server.domain.user.service.UserService;
 import lombok.RequiredArgsConstructor;
+import java.util.UUID;
+import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.context.ApplicationEventPublisher;
@@ -57,9 +59,9 @@ public class OrderFacade {
 
     private final ProductRankService productRankService;
 
-    private final ExternalDataTransmissionPublisher orderEventProducer;
 
-    @DistributedLock(key = "#command.getProductIdsAsString()", type = LockType.STOCK, strategy = LockStrategy.PUB_SUB_LOCK)
+    // leaseTime = -1: Redisson watchdog이 작업이 끝날 때까지 락을 연장한다(트랜잭션이 길어져도 커밋 전에 풀리지 않음)
+    @DistributedLock(key = "#command.getProductIdsAsString()", type = LockType.STOCK, strategy = LockStrategy.PUB_SUB_LOCK, leaseTime = -1)
     @Transactional
     public void order(OrderCommand command) {
 
@@ -68,51 +70,38 @@ public class OrderFacade {
 
         CreateOrder createOrder = new CreateOrder(command.getUserId(), createOrderNumber());
 
-        Map<Long, Integer> beforeProduct = null;
-        beforeProduct = new HashMap<>();
-
         for (OrderCommand.OrderItem item : command.getItems()) {
-
             DomainProduct product = productService.getProduct(item.getProductId());
             productStockService.delivering(product.getId(), item.getQuantity());
 
-
             DomainUserCoupon userCoupon = null;
             if (item.getCouponId() != null) {
-                userCoupon = userCouponService.getUseCoupon(command.getUserId(), item.getProductId());
+                // 쿠폰을 잠그고 사용 처리한다(이미 사용한 쿠폰이면 예외)
+                userCoupon = userCouponService.useCoupon(command.getUserId(), item.getCouponId());
             }
             createOrder.addOrderItem(product, userCoupon, item.getQuantity());
-            beforeProduct.put(product.getId(), beforeProduct.getOrDefault(product.getId(), 0) + item.getQuantity());
         }
+
         DomainOrder order = service.create(createOrder);
-        try{
 
-            // 결제 처리
-            if (order.getTotalPrice().compareTo(BigDecimal.ZERO) > 0) {
-                pointService.use(command.getUserId(), order.getTotalPrice());
-                pointHistoryService.useHistory(command.getUserId(), order.getTotalPrice());
-            }
-
-            // 외부 데이터 전송
-            orderEventProducer.sendOrderEvent(OrderEvent.created(order));
-
-        }catch (ApiExceptionResponse e) {
-            log.error(e.getMessage(), e);
-            // 레디스 랭킹 롤백
-            beforeProduct.forEach((id, quantity) -> productRankService.resetRank(id, quantity));
-            throw e;
+        // 결제 처리
+        if (order.getTotalPrice().compareTo(BigDecimal.ZERO) > 0) {
+            pointService.use(command.getUserId(), order.getTotalPrice());
+            pointHistoryService.useHistory(command.getUserId(), order.getTotalPrice());
         }
 
+        // 외부 전송 이벤트: 커밋이 끝난 뒤에만 Kafka로 발행된다(OrderCompleteEventListener, AFTER_COMMIT)
+        eventPublisher.publishEvent(OrderEvent.created(order));
     }
-
 
     /*
      * method: createOrderNumber
      * description: 주문 번호 생성
      */
     public String createOrderNumber(){
-        LocalDateTime now = LocalDateTime.now();
-        return String.format("{0}{1}{2}%08d", now.getYear(), now.getMonth(), now.getDayOfMonth(), (int)(Math.random() * 1_000_000_000) + 1);
+        // 날짜(yyyyMMdd) + UUID 앞 12자리
+        String date = LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE);
+        return date + UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
     }
 
     /**

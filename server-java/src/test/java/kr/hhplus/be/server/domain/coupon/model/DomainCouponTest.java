@@ -1,5 +1,6 @@
 package kr.hhplus.be.server.domain.coupon.model;
 
+import kr.hhplus.be.server.common.dto.ApiExceptionResponse;
 import kr.hhplus.be.server.infrastructure.coupon.entity.Coupon;
 import kr.hhplus.be.server.infrastructure.coupon.entity.CouponType;
 import org.junit.jupiter.api.DisplayName;
@@ -12,6 +13,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DomainCouponTest {
 
@@ -61,7 +63,11 @@ class DomainCouponTest {
                 .endDateTime(LocalDateTime.of(2025, 8, 30, 12, 12))
                 .build();
 
-        assertThat(coupon.isExpired()).isFalse();
+        // 수량이 0이면 발급할 수 없다 (이전에는 만료 여부를 검사하고 있어 날짜가 지나면 실패했음)
+        assertThat(coupon.isIssued()).isFalse();
+        assertThatThrownBy(coupon::issueCoupon)
+                .isInstanceOf(ApiExceptionResponse.class)
+                .hasMessage("발급할 쿠폰이 없습니다.");
     }
 
     @Test

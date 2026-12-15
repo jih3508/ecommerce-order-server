@@ -9,7 +9,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
 @EnableJpaAuditing
-@EnableJpaRepositories
+// JPA 설정은 여기서만 한다(메인 클래스에 두면 @WebMvcTest 같은 슬라이스 테스트가 EntityManager를 찾다가 실패함)
+@EnableJpaRepositories(basePackages = "kr.hhplus.be.server.infrastructure")
 public class JpaConfig {
 
     @Bean

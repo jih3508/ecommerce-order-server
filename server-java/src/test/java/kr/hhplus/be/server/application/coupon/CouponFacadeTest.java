@@ -43,8 +43,6 @@ class CouponFacadeTest {
     @Mock
     private UserCouponService userCouponService;
 
-    @Mock
-    private CouponService couponService;
 
     @Test
     @DisplayName("발급시 없는 회원 처리")
@@ -88,8 +86,9 @@ class CouponFacadeTest {
                 .build();
 
         // when
-        when(userService.findById(1l)).thenReturn(user);
-        when(service.issueCoupon(1L)).thenThrow(new ApiExceptionResponse(HttpStatus.BAD_REQUEST, "발급할 쿠폰이 없습니다."));
+        // Redis 수량 차감 단계에서 수량이 부족하면 바로 실패한다
+        doThrow(new ApiExceptionResponse(HttpStatus.BAD_REQUEST, "쿠폰 개수가 부족합니다."))
+                .when(service).checkCouponCounter(1L);
 
         // then
         assertThatThrownBy(()-> facade.issue(command)).isInstanceOf(ApiExceptionResponse.class);
@@ -125,12 +124,29 @@ class CouponFacadeTest {
 
 
         // when
-        when(userService.findById(1l)).thenReturn(user);
-        when(service.issueCoupon(1L)).thenReturn(coupon);
+        when(userService.findById(1L)).thenReturn(user);
         facade.issue(command);
 
         // then
-        //verify(userCouponService, times(1)).save(user, coupon);
+        verify(service, times(1)).checkCouponCounter(1L);
+        verify(userCouponService, times(1)).issue(1L, 1L);
+        verify(service, never()).resetCouponCounter(anyLong());
+    }
+
+    @Test
+    @DisplayName("쿠폰 발급 중 실패하면 Redis 수량을 되돌리고 예외를 그대로 던진다")
+    void 쿠폰_발급_실패시_수량_복구(){
+        // given
+        CouponIssueCommand command = CouponIssueCommand.builder()
+                .userId(1L)
+                .couponId(1L)
+                .build();
+        when(userService.findById(1L)).thenThrow(new ApiExceptionResponse(HttpStatus.NOT_FOUND, "사용자를 찾을 수 없습니다."));
+
+        // when & then
+        assertThatThrownBy(() -> facade.issue(command)).isInstanceOf(ApiExceptionResponse.class);
+        verify(service, times(1)).resetCouponCounter(1L);
+        verify(userCouponService, never()).issue(any(), any());
 
     }
 
@@ -143,6 +159,8 @@ class CouponFacadeTest {
 
         DomainUserCoupon coupon1 = DomainUserCoupon.builder()
                 .id(101L)
+                .couponId(101L)
+                .isUsed(false)
                 .couponNumber("COUPON101")
                 .type(CouponType.FLAT)
                 .discountPrice(new BigDecimal("1000"))
@@ -151,6 +169,8 @@ class CouponFacadeTest {
 
         DomainUserCoupon coupon2 = DomainUserCoupon.builder()
                 .id(102L)
+                .couponId(102L)
+                .isUsed(true)
                 .couponNumber("COUPON102")
                 .type(CouponType.RATE)
                 .discountPrice(null)
@@ -159,6 +179,8 @@ class CouponFacadeTest {
 
         DomainUserCoupon coupon3 = DomainUserCoupon.builder()
                 .id(103L)
+                .couponId(103L)
+                .isUsed(false)
                 .couponNumber("COUPON103")
                 .type(CouponType.FLAT)
                 .discountPrice(new BigDecimal("2000"))

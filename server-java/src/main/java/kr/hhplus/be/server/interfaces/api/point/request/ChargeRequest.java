@@ -2,6 +2,7 @@ package kr.hhplus.be.server.interfaces.api.point.request;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Positive;
 import kr.hhplus.be.server.common.dto.ApiExceptionResponse;
 import lombok.*;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,7 @@ import java.math.BigDecimal;
 public class ChargeRequest {
 
     @NotNull(message = "충전 금액은 필수 값 입니다.")
+    @Positive(message = "충전 금액은 1원 이상이어야 합니다.")
     private BigDecimal amount;
 
     public ChargeRequest(BigDecimal amount) {
