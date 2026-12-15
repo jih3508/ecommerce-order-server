@@ -25,8 +25,9 @@ docker-compose up -d
 ### 애플리케이션 실행
 
 ```bash
-# 1. 테스트 데이터 설정 (MySQL + Redis)
-bash load-test/data/setup-database.sh --with-redis
+# 1. (선택) 부하 테스트용 데이터 설정
+#    MySQL: docs/report/data/test.sql 실행
+#    Redis: bash ../docs/report/data/setup-redis-data.sh
 
 # 2. 애플리케이션 실행
 ./gradlew bootRun
