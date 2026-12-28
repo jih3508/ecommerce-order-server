@@ -27,6 +27,8 @@ public class ProductRank {
     @CreatedDate
     private LocalDate rankDate;
 
+    // rank는 MySQL 8 예약어라 따옴표로 감싸지 않으면 INSERT가 문법 오류로 실패한다
+    @Column(name = "`rank`")
     private Integer rank;
 
     @Column(name = "total_quantity")
