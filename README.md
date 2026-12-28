@@ -49,6 +49,7 @@ Java 17 · Spring Boot 3.4 · JPA · MySQL · Redis(Redisson) · Kafka · Testco
 | [Redis 랭킹·쿠폰 설계](docs/report/Redis%20기반%20시스템%20설계%20및%20개선%20보고서.md) | Sorted Set 랭킹, 비동기 쿠폰 발급 |
 | [Kafka 프로세스 개선](docs/report/카프카를%20활용한%20비즈니스%20프로세스%20개선%20보고서.md) | 주문·쿠폰 이벤트 분리 |
 | [DB 성능 분석](docs/report/보고서.md) | 조회 병목, EXPLAIN ANALYZE |
+| [성능 재측정 결과](docs/report/measure/README.md) | 인덱스·캐시 전후 비교, 원본 결과, 실행 방법 |
 | [부하 테스트 계획](docs/report/부하%20테스트%20계획%20및%20실행%20보고서.md) | 대상 API, 시나리오, 목표 지표 |
 | [장애 대응 보고서](docs/report/장애%20대응%20및%20성능%20분석%20보고서.md) | 가상 장애 3종(트래픽 급증, DB 커넥션 풀 고갈, Redis 장애) 대응 |
 | [MSA 전환 설계](docs/report/MSA%20아키텍처%20보고서.md) | 서비스 분리 설계(문서) |
