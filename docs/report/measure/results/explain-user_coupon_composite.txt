@@ -1,0 +1,35 @@
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: user_coupon_composite
+   partitions: NULL
+         type: ref
+possible_keys: idx_user_coupon_user_used
+          key: idx_user_coupon_user_used
+      key_len: 9
+          ref: const,const
+         rows: 24
+     filtered: 100.00
+        Extra: NULL
+-> Index lookup on user_coupon_composite using idx_user_coupon_user_used (user_id=5, is_used=0)  (cost=16.1 rows=24) (actual time=0.0391..0.0413 rows=24 loops=1)
+
+-> Index lookup on user_coupon_composite using idx_user_coupon_user_used (user_id=5, is_used=0)  (cost=16.1 rows=24) (actual time=0.0243..0.0259 rows=24 loops=1)
+
+-> Index lookup on user_coupon_composite using idx_user_coupon_user_used (user_id=5, is_used=0)  (cost=16.1 rows=24) (actual time=0.023..0.0244 rows=24 loops=1)
+
+-> Index lookup on user_coupon_composite using idx_user_coupon_user_used (user_id=5, is_used=0)  (cost=16.1 rows=24) (actual time=0.0224..0.0238 rows=24 loops=1)
+
+-> Index lookup on user_coupon_composite using idx_user_coupon_user_used (user_id=5, is_used=0)  (cost=16.1 rows=24) (actual time=0.0398..0.0412 rows=24 loops=1)
+
+-> Index lookup on user_coupon_composite using idx_user_coupon_user_used (user_id=5, is_used=0)  (cost=16.1 rows=24) (actual time=0.0118..0.0131 rows=24 loops=1)
+
+-> Index lookup on user_coupon_composite using idx_user_coupon_user_used (user_id=5, is_used=0)  (cost=16.1 rows=24) (actual time=0.0115..0.0128 rows=24 loops=1)
+
+-> Index lookup on user_coupon_composite using idx_user_coupon_user_used (user_id=5, is_used=0)  (cost=16.1 rows=24) (actual time=0.0114..0.0127 rows=24 loops=1)
+
+-> Index lookup on user_coupon_composite using idx_user_coupon_user_used (user_id=5, is_used=0)  (cost=16.1 rows=24) (actual time=0.0115..0.0128 rows=24 loops=1)
+
+-> Index lookup on user_coupon_composite using idx_user_coupon_user_used (user_id=5, is_used=0)  (cost=16.1 rows=24) (actual time=0.0112..0.0126 rows=24 loops=1)
+
+-> Index lookup on user_coupon_composite using idx_user_coupon_user_used (user_id=5, is_used=0)  (cost=16.1 rows=24) (actual time=0.0114..0.0127 rows=24 loops=1)
+

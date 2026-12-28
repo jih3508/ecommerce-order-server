@@ -1,0 +1,46 @@
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: product_rank_composite
+   partitions: NULL
+         type: ref
+possible_keys: idx_rank_date_rank
+          key: idx_rank_date_rank
+      key_len: 3
+          ref: const
+         rows: 100
+     filtered: 100.00
+        Extra: NULL
+-> Limit: 10 row(s)  (cost=35 rows=10) (actual time=0.0835..0.0849 rows=10 loops=1)
+    -> Index lookup on product_rank_composite using idx_rank_date_rank (rank_date=curdate())  (cost=35 rows=100) (actual time=0.0832..0.0842 rows=10 loops=1)
+
+-> Limit: 10 row(s)  (cost=35 rows=10) (actual time=0.0611..0.062 rows=10 loops=1)
+    -> Index lookup on product_rank_composite using idx_rank_date_rank (rank_date=curdate())  (cost=35 rows=100) (actual time=0.0609..0.0615 rows=10 loops=1)
+
+-> Limit: 10 row(s)  (cost=35 rows=10) (actual time=0.0402..0.0411 rows=10 loops=1)
+    -> Index lookup on product_rank_composite using idx_rank_date_rank (rank_date=curdate())  (cost=35 rows=100) (actual time=0.04..0.0406 rows=10 loops=1)
+
+-> Limit: 10 row(s)  (cost=35 rows=10) (actual time=0.0385..0.0394 rows=10 loops=1)
+    -> Index lookup on product_rank_composite using idx_rank_date_rank (rank_date=curdate())  (cost=35 rows=100) (actual time=0.0383..0.0388 rows=10 loops=1)
+
+-> Limit: 10 row(s)  (cost=35 rows=10) (actual time=0.0383..0.0391 rows=10 loops=1)
+    -> Index lookup on product_rank_composite using idx_rank_date_rank (rank_date=curdate())  (cost=35 rows=100) (actual time=0.0381..0.0386 rows=10 loops=1)
+
+-> Limit: 10 row(s)  (cost=35 rows=10) (actual time=0.0386..0.0395 rows=10 loops=1)
+    -> Index lookup on product_rank_composite using idx_rank_date_rank (rank_date=curdate())  (cost=35 rows=100) (actual time=0.0385..0.039 rows=10 loops=1)
+
+-> Limit: 10 row(s)  (cost=35 rows=10) (actual time=0.0384..0.0393 rows=10 loops=1)
+    -> Index lookup on product_rank_composite using idx_rank_date_rank (rank_date=curdate())  (cost=35 rows=100) (actual time=0.0382..0.0387 rows=10 loops=1)
+
+-> Limit: 10 row(s)  (cost=35 rows=10) (actual time=0.038..0.0388 rows=10 loops=1)
+    -> Index lookup on product_rank_composite using idx_rank_date_rank (rank_date=curdate())  (cost=35 rows=100) (actual time=0.0379..0.0383 rows=10 loops=1)
+
+-> Limit: 10 row(s)  (cost=35 rows=10) (actual time=0.0381..0.039 rows=10 loops=1)
+    -> Index lookup on product_rank_composite using idx_rank_date_rank (rank_date=curdate())  (cost=35 rows=100) (actual time=0.038..0.0384 rows=10 loops=1)
+
+-> Limit: 10 row(s)  (cost=35 rows=10) (actual time=0.0385..0.0394 rows=10 loops=1)
+    -> Index lookup on product_rank_composite using idx_rank_date_rank (rank_date=curdate())  (cost=35 rows=100) (actual time=0.0384..0.0389 rows=10 loops=1)
+
+-> Limit: 10 row(s)  (cost=35 rows=10) (actual time=0.0381..0.0389 rows=10 loops=1)
+    -> Index lookup on product_rank_composite using idx_rank_date_rank (rank_date=curdate())  (cost=35 rows=100) (actual time=0.038..0.0384 rows=10 loops=1)
+

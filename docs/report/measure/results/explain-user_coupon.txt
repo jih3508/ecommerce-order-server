@@ -1,0 +1,46 @@
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: user_coupon
+   partitions: NULL
+         type: ref
+possible_keys: uk_user_coupon,idx_user_coupon_user_id
+          key: uk_user_coupon
+      key_len: 8
+          ref: const
+         rows: 75
+     filtered: 10.00
+        Extra: Using where
+-> Filter: (user_coupon.is_used = 0)  (cost=75.6 rows=7.5) (actual time=0.135..0.142 rows=24 loops=1)
+    -> Index lookup on user_coupon using uk_user_coupon (user_id=5)  (cost=75.6 rows=75) (actual time=0.134..0.138 rows=75 loops=1)
+
+-> Filter: (user_coupon.is_used = 0)  (cost=75.6 rows=7.5) (actual time=0.0759..0.0825 rows=24 loops=1)
+    -> Index lookup on user_coupon using uk_user_coupon (user_id=5)  (cost=75.6 rows=75) (actual time=0.0753..0.0792 rows=75 loops=1)
+
+-> Filter: (user_coupon.is_used = 0)  (cost=75.6 rows=7.5) (actual time=0.0383..0.0448 rows=24 loops=1)
+    -> Index lookup on user_coupon using uk_user_coupon (user_id=5)  (cost=75.6 rows=75) (actual time=0.038..0.0417 rows=75 loops=1)
+
+-> Filter: (user_coupon.is_used = 0)  (cost=75.6 rows=7.5) (actual time=0.0385..0.0449 rows=24 loops=1)
+    -> Index lookup on user_coupon using uk_user_coupon (user_id=5)  (cost=75.6 rows=75) (actual time=0.0382..0.0419 rows=75 loops=1)
+
+-> Filter: (user_coupon.is_used = 0)  (cost=75.6 rows=7.5) (actual time=0.0348..0.0409 rows=24 loops=1)
+    -> Index lookup on user_coupon using uk_user_coupon (user_id=5)  (cost=75.6 rows=75) (actual time=0.0346..0.038 rows=75 loops=1)
+
+-> Filter: (user_coupon.is_used = 0)  (cost=75.6 rows=7.5) (actual time=0.0361..0.0422 rows=24 loops=1)
+    -> Index lookup on user_coupon using uk_user_coupon (user_id=5)  (cost=75.6 rows=75) (actual time=0.0358..0.0394 rows=75 loops=1)
+
+-> Filter: (user_coupon.is_used = 0)  (cost=75.6 rows=7.5) (actual time=0.0342..0.0403 rows=24 loops=1)
+    -> Index lookup on user_coupon using uk_user_coupon (user_id=5)  (cost=75.6 rows=75) (actual time=0.0339..0.0374 rows=75 loops=1)
+
+-> Filter: (user_coupon.is_used = 0)  (cost=75.6 rows=7.5) (actual time=0.0341..0.0403 rows=24 loops=1)
+    -> Index lookup on user_coupon using uk_user_coupon (user_id=5)  (cost=75.6 rows=75) (actual time=0.0339..0.0373 rows=75 loops=1)
+
+-> Filter: (user_coupon.is_used = 0)  (cost=75.6 rows=7.5) (actual time=0.034..0.0399 rows=24 loops=1)
+    -> Index lookup on user_coupon using uk_user_coupon (user_id=5)  (cost=75.6 rows=75) (actual time=0.0337..0.0371 rows=75 loops=1)
+
+-> Filter: (user_coupon.is_used = 0)  (cost=75.6 rows=7.5) (actual time=0.039..0.0454 rows=24 loops=1)
+    -> Index lookup on user_coupon using uk_user_coupon (user_id=5)  (cost=75.6 rows=75) (actual time=0.0386..0.0423 rows=75 loops=1)
+
+-> Filter: (user_coupon.is_used = 0)  (cost=75.6 rows=7.5) (actual time=0.0354..0.0415 rows=24 loops=1)
+    -> Index lookup on user_coupon using uk_user_coupon (user_id=5)  (cost=75.6 rows=75) (actual time=0.0351..0.0386 rows=75 loops=1)
+
