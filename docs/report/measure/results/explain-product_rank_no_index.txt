@@ -1,0 +1,68 @@
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: product_rank_no_index
+   partitions: NULL
+         type: ALL
+possible_keys: NULL
+          key: NULL
+      key_len: NULL
+          ref: NULL
+         rows: 100082
+     filtered: 10.00
+        Extra: Using where; Using filesort
+-> Limit: 10 row(s)  (cost=10349 rows=10) (actual time=19.5..19.5 rows=10 loops=1)
+    -> Sort: product_rank_no_index.`rank`, limit input to 10 row(s) per chunk  (cost=10349 rows=100082) (actual time=19.5..19.5 rows=10 loops=1)
+        -> Filter: (product_rank_no_index.rank_date = <cache>(curdate()))  (cost=10349 rows=100082) (actual time=0.486..19.5 rows=100 loops=1)
+            -> Table scan on product_rank_no_index  (cost=10349 rows=100082) (actual time=0.483..16.6 rows=100000 loops=1)
+
+-> Limit: 10 row(s)  (cost=10096 rows=10) (actual time=15.1..15.1 rows=10 loops=1)
+    -> Sort: product_rank_no_index.`rank`, limit input to 10 row(s) per chunk  (cost=10096 rows=100082) (actual time=15.1..15.1 rows=10 loops=1)
+        -> Filter: (product_rank_no_index.rank_date = <cache>(curdate()))  (cost=10096 rows=100082) (actual time=0.397..15.1 rows=100 loops=1)
+            -> Table scan on product_rank_no_index  (cost=10096 rows=100082) (actual time=0.394..12.2 rows=100000 loops=1)
+
+-> Limit: 10 row(s)  (cost=10096 rows=10) (actual time=15.2..15.2 rows=10 loops=1)
+    -> Sort: product_rank_no_index.`rank`, limit input to 10 row(s) per chunk  (cost=10096 rows=100082) (actual time=15.2..15.2 rows=10 loops=1)
+        -> Filter: (product_rank_no_index.rank_date = <cache>(curdate()))  (cost=10096 rows=100082) (actual time=0.392..15.2 rows=100 loops=1)
+            -> Table scan on product_rank_no_index  (cost=10096 rows=100082) (actual time=0.39..12.3 rows=100000 loops=1)
+
+-> Limit: 10 row(s)  (cost=10096 rows=10) (actual time=15.1..15.1 rows=10 loops=1)
+    -> Sort: product_rank_no_index.`rank`, limit input to 10 row(s) per chunk  (cost=10096 rows=100082) (actual time=15.1..15.1 rows=10 loops=1)
+        -> Filter: (product_rank_no_index.rank_date = <cache>(curdate()))  (cost=10096 rows=100082) (actual time=0.399..15.1 rows=100 loops=1)
+            -> Table scan on product_rank_no_index  (cost=10096 rows=100082) (actual time=0.396..12.2 rows=100000 loops=1)
+
+-> Limit: 10 row(s)  (cost=10096 rows=10) (actual time=15.2..15.2 rows=10 loops=1)
+    -> Sort: product_rank_no_index.`rank`, limit input to 10 row(s) per chunk  (cost=10096 rows=100082) (actual time=15.2..15.2 rows=10 loops=1)
+        -> Filter: (product_rank_no_index.rank_date = <cache>(curdate()))  (cost=10096 rows=100082) (actual time=0.398..15.2 rows=100 loops=1)
+            -> Table scan on product_rank_no_index  (cost=10096 rows=100082) (actual time=0.395..12.3 rows=100000 loops=1)
+
+-> Limit: 10 row(s)  (cost=10096 rows=10) (actual time=15.3..15.3 rows=10 loops=1)
+    -> Sort: product_rank_no_index.`rank`, limit input to 10 row(s) per chunk  (cost=10096 rows=100082) (actual time=15.3..15.3 rows=10 loops=1)
+        -> Filter: (product_rank_no_index.rank_date = <cache>(curdate()))  (cost=10096 rows=100082) (actual time=0.399..15.3 rows=100 loops=1)
+            -> Table scan on product_rank_no_index  (cost=10096 rows=100082) (actual time=0.396..12.4 rows=100000 loops=1)
+
+-> Limit: 10 row(s)  (cost=10096 rows=10) (actual time=20.1..20.1 rows=10 loops=1)
+    -> Sort: product_rank_no_index.`rank`, limit input to 10 row(s) per chunk  (cost=10096 rows=100082) (actual time=20.1..20.1 rows=10 loops=1)
+        -> Filter: (product_rank_no_index.rank_date = <cache>(curdate()))  (cost=10096 rows=100082) (actual time=0.406..20.1 rows=100 loops=1)
+            -> Table scan on product_rank_no_index  (cost=10096 rows=100082) (actual time=0.402..16.2 rows=100000 loops=1)
+
+-> Limit: 10 row(s)  (cost=10096 rows=10) (actual time=15.1..15.1 rows=10 loops=1)
+    -> Sort: product_rank_no_index.`rank`, limit input to 10 row(s) per chunk  (cost=10096 rows=100082) (actual time=15.1..15.1 rows=10 loops=1)
+        -> Filter: (product_rank_no_index.rank_date = <cache>(curdate()))  (cost=10096 rows=100082) (actual time=0.408..15.1 rows=100 loops=1)
+            -> Table scan on product_rank_no_index  (cost=10096 rows=100082) (actual time=0.404..12.2 rows=100000 loops=1)
+
+-> Limit: 10 row(s)  (cost=10096 rows=10) (actual time=15.2..15.3 rows=10 loops=1)
+    -> Sort: product_rank_no_index.`rank`, limit input to 10 row(s) per chunk  (cost=10096 rows=100082) (actual time=15.2..15.2 rows=10 loops=1)
+        -> Filter: (product_rank_no_index.rank_date = <cache>(curdate()))  (cost=10096 rows=100082) (actual time=0.409..15.2 rows=100 loops=1)
+            -> Table scan on product_rank_no_index  (cost=10096 rows=100082) (actual time=0.406..12.3 rows=100000 loops=1)
+
+-> Limit: 10 row(s)  (cost=10096 rows=10) (actual time=15.2..15.2 rows=10 loops=1)
+    -> Sort: product_rank_no_index.`rank`, limit input to 10 row(s) per chunk  (cost=10096 rows=100082) (actual time=15.2..15.2 rows=10 loops=1)
+        -> Filter: (product_rank_no_index.rank_date = <cache>(curdate()))  (cost=10096 rows=100082) (actual time=0.405..15.2 rows=100 loops=1)
+            -> Table scan on product_rank_no_index  (cost=10096 rows=100082) (actual time=0.402..12.2 rows=100000 loops=1)
+
+-> Limit: 10 row(s)  (cost=10096 rows=10) (actual time=15.3..15.3 rows=10 loops=1)
+    -> Sort: product_rank_no_index.`rank`, limit input to 10 row(s) per chunk  (cost=10096 rows=100082) (actual time=15.3..15.3 rows=10 loops=1)
+        -> Filter: (product_rank_no_index.rank_date = <cache>(curdate()))  (cost=10096 rows=100082) (actual time=0.398..15.3 rows=100 loops=1)
+            -> Table scan on product_rank_no_index  (cost=10096 rows=100082) (actual time=0.396..12.3 rows=100000 loops=1)
+

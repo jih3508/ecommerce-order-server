@@ -1,0 +1,35 @@
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: point
+   partitions: NULL
+         type: ref
+possible_keys: idx_point_user_id
+          key: idx_point_user_id
+      key_len: 8
+          ref: const
+         rows: 1
+     filtered: 100.00
+        Extra: NULL
+-> Index lookup on point using idx_point_user_id (user_id=123)  (cost=1.1 rows=1) (actual time=0.0354..0.0362 rows=1 loops=1)
+
+-> Index lookup on point using idx_point_user_id (user_id=123)  (cost=1.1 rows=1) (actual time=0.00474..0.00534 rows=1 loops=1)
+
+-> Index lookup on point using idx_point_user_id (user_id=123)  (cost=1.1 rows=1) (actual time=0.00327..0.00367 rows=1 loops=1)
+
+-> Index lookup on point using idx_point_user_id (user_id=123)  (cost=1.1 rows=1) (actual time=0.00299..0.00335 rows=1 loops=1)
+
+-> Index lookup on point using idx_point_user_id (user_id=123)  (cost=1.1 rows=1) (actual time=0.00288..0.00322 rows=1 loops=1)
+
+-> Index lookup on point using idx_point_user_id (user_id=123)  (cost=1.1 rows=1) (actual time=0.00296..0.00332 rows=1 loops=1)
+
+-> Index lookup on point using idx_point_user_id (user_id=123)  (cost=1.1 rows=1) (actual time=0.0028..0.00315 rows=1 loops=1)
+
+-> Index lookup on point using idx_point_user_id (user_id=123)  (cost=1.1 rows=1) (actual time=0.00269..0.00303 rows=1 loops=1)
+
+-> Index lookup on point using idx_point_user_id (user_id=123)  (cost=1.1 rows=1) (actual time=0.0079..0.00863 rows=1 loops=1)
+
+-> Index lookup on point using idx_point_user_id (user_id=123)  (cost=1.1 rows=1) (actual time=0.00508..0.00549 rows=1 loops=1)
+
+-> Index lookup on point using idx_point_user_id (user_id=123)  (cost=1.1 rows=1) (actual time=0.00632..0.00696 rows=1 loops=1)
+

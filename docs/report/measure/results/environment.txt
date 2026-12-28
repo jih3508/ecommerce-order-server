@@ -1,0 +1,5 @@
+Mon Dec 28 21:19:44     2026
+60b592846ab75bfec32a4ee0e526813144b2e477
+Docker 29.5.2 / CPU 20 / Mem 16637079552 / Docker Desktop
+rounds=3 duration=30s
+Host CPU: 13th Gen Intel Core i5-13600K (14 cores, 20 threads) / RAM 31.7GB / Windows 11 Pro

@@ -1,0 +1,46 @@
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: user_coupon_no_index
+   partitions: NULL
+         type: ALL
+possible_keys: NULL
+          key: NULL
+      key_len: NULL
+          ref: NULL
+         rows: 1005576
+     filtered: 1.00
+        Extra: Using where
+-> Filter: ((user_coupon_no_index.is_used = 0) and (user_coupon_no_index.user_id = 5))  (cost=103785 rows=10056) (actual time=118..195 rows=24 loops=1)
+    -> Table scan on user_coupon_no_index  (cost=103785 rows=1.01e+6) (actual time=0.43..159 rows=1.01e+6 loops=1)
+
+-> Filter: ((user_coupon_no_index.is_used = 0) and (user_coupon_no_index.user_id = 5))  (cost=101367 rows=10056) (actual time=95.2..157 rows=24 loops=1)
+    -> Table scan on user_coupon_no_index  (cost=101367 rows=1.01e+6) (actual time=0.346..121 rows=1.01e+6 loops=1)
+
+-> Filter: ((user_coupon_no_index.is_used = 0) and (user_coupon_no_index.user_id = 5))  (cost=101367 rows=10056) (actual time=94.9..158 rows=24 loops=1)
+    -> Table scan on user_coupon_no_index  (cost=101367 rows=1.01e+6) (actual time=0.344..121 rows=1.01e+6 loops=1)
+
+-> Filter: ((user_coupon_no_index.is_used = 0) and (user_coupon_no_index.user_id = 5))  (cost=101367 rows=10056) (actual time=94.8..157 rows=24 loops=1)
+    -> Table scan on user_coupon_no_index  (cost=101367 rows=1.01e+6) (actual time=0.35..121 rows=1.01e+6 loops=1)
+
+-> Filter: ((user_coupon_no_index.is_used = 0) and (user_coupon_no_index.user_id = 5))  (cost=101367 rows=10056) (actual time=96..159 rows=24 loops=1)
+    -> Table scan on user_coupon_no_index  (cost=101367 rows=1.01e+6) (actual time=0.348..122 rows=1.01e+6 loops=1)
+
+-> Filter: ((user_coupon_no_index.is_used = 0) and (user_coupon_no_index.user_id = 5))  (cost=101367 rows=10056) (actual time=96..159 rows=24 loops=1)
+    -> Table scan on user_coupon_no_index  (cost=101367 rows=1.01e+6) (actual time=0.352..122 rows=1.01e+6 loops=1)
+
+-> Filter: ((user_coupon_no_index.is_used = 0) and (user_coupon_no_index.user_id = 5))  (cost=101367 rows=10056) (actual time=96.4..159 rows=24 loops=1)
+    -> Table scan on user_coupon_no_index  (cost=101367 rows=1.01e+6) (actual time=0.347..123 rows=1.01e+6 loops=1)
+
+-> Filter: ((user_coupon_no_index.is_used = 0) and (user_coupon_no_index.user_id = 5))  (cost=101367 rows=10056) (actual time=95.7..159 rows=24 loops=1)
+    -> Table scan on user_coupon_no_index  (cost=101367 rows=1.01e+6) (actual time=0.347..123 rows=1.01e+6 loops=1)
+
+-> Filter: ((user_coupon_no_index.is_used = 0) and (user_coupon_no_index.user_id = 5))  (cost=101367 rows=10056) (actual time=95.1..158 rows=24 loops=1)
+    -> Table scan on user_coupon_no_index  (cost=101367 rows=1.01e+6) (actual time=0.347..122 rows=1.01e+6 loops=1)
+
+-> Filter: ((user_coupon_no_index.is_used = 0) and (user_coupon_no_index.user_id = 5))  (cost=101367 rows=10056) (actual time=95.6..158 rows=24 loops=1)
+    -> Table scan on user_coupon_no_index  (cost=101367 rows=1.01e+6) (actual time=0.343..121 rows=1.01e+6 loops=1)
+
+-> Filter: ((user_coupon_no_index.is_used = 0) and (user_coupon_no_index.user_id = 5))  (cost=101367 rows=10056) (actual time=96..158 rows=24 loops=1)
+    -> Table scan on user_coupon_no_index  (cost=101367 rows=1.01e+6) (actual time=0.344..122 rows=1.01e+6 loops=1)
+
