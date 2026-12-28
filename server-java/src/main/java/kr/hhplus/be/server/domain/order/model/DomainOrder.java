@@ -10,6 +10,7 @@ import java.util.List;
 @Getter
 @Setter
 @ToString
+@NoArgsConstructor // Kafka 컨슈머가 JSON에서 객체를 만들 때 필요하다
 public class DomainOrder {
 
     private Long id;

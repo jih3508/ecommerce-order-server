@@ -54,11 +54,6 @@ public class PointRepositoryImpl implements PointRepository {
     }
 
     @Override
-    public DomainPoint save(DomainPoint domainPoint) {
-        return null;
-    }
-
-    @Override
     public void delete(Long userId) {
         jpaRepository.deleteById(userId);
     }

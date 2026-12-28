@@ -28,7 +28,7 @@ public class ExternalDataTransmissionProcessor {
     )
     @KafkaListener(
             topics = "order-events",
-            groupId = "order-processing-group",
+            groupId = "${order.kafka.group-id:order-processing-group}",
             containerFactory = "kafkaListenerContainerFactory"
     )
     public void consumeOrderEvent(

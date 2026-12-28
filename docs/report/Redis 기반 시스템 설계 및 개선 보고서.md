@@ -62,8 +62,8 @@
 - **값**: 남은 쿠폰 수량 (정수)
 
 #### 3.2.2 데이터 흐름
-1. 쿠폰 발급 시도: DECR 명령으로 원자적으로 수량 감소
-2. 수량이 0 이하가 되면 발급 거부
+1. 쿠폰 발급 시도: Lua 스크립트로 수량 확인과 감소를 한 번에 처리
+2. 남은 수량이 없으면 줄이지 않고 발급 거부
 3. 발급 성공 시 DB에 쿠폰 발급 정보 기록
 4. DB 트랜잭션 실패 시 INCR 명령으로 수량 롤백
 
@@ -95,7 +95,7 @@ public void save(CreateOrderProductHistory create) {
 ```java
 // ProductRankRedisRepository.java
 public Set<ZSetOperations.TypedTuple<Long>> getTopProducts() {
-        return redisTemplate.opsForZSet().reverseRangeWithScores(key, 0, 5);
+        return redisTemplate.opsForZSet().reverseRangeWithScores(key, 0, TOP_PRODUCT_COUNT - 1); // 상위 5개
     }
 
 ```
@@ -106,14 +106,9 @@ public Set<ZSetOperations.TypedTuple<Long>> getTopProducts() {
 // CouponRedisRepository.java
     public Boolean decreaseCoupon(long couponId) {
         String key = RedisKeysPrefix.COUPON_KEY_PREFIX + couponId;
-        Long value = redisTemplate.opsForValue().decrement(key);
-
-        // 체크후 0개 미만이면 발급할수 없는 쿠폰이다.
-        if (value != null && value >= 0) {
-            return true;
-        }
-
-        return false;
+        // Lua 스크립트: 남은 수량이 0보다 클 때만 DECR 하고 1을, 아니면 0을 돌려준다
+        Long decreased = redisTemplate.execute(DECREASE_SCRIPT, List.of(key));
+        return decreased != null && decreased == 1L;
     }
 ```
 

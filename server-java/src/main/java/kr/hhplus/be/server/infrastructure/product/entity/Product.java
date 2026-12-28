@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "Product")
+@Table(name = "product")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 @ToString

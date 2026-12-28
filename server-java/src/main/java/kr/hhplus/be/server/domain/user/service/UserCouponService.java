@@ -1,5 +1,6 @@
 package kr.hhplus.be.server.domain.user.service;
 
+import org.springframework.transaction.annotation.Transactional;
 import kr.hhplus.be.server.common.dto.ApiExceptionResponse;
 import kr.hhplus.be.server.domain.user.model.CreateUserCoupon;
 import kr.hhplus.be.server.domain.user.model.DomainUserCoupon;
@@ -22,6 +23,7 @@ public class UserCouponService {
      * method: getUseCoupon
      * description: 사용가능한 쿠폰 가져오기
      */
+    @Transactional
     public DomainUserCoupon getUseCoupon(Long userId, Long couponId) {
 
         return repository.findByUserIdAndCouponIdLock(userId, couponId)
@@ -32,6 +34,7 @@ public class UserCouponService {
      * method: useCoupon
      * method: 쿠폰 사용 처리
      */
+    @Transactional
     public DomainUserCoupon useCoupon(Long userId, Long couponId) {
         DomainUserCoupon userCoupon = this.getUseCoupon(userId, couponId);
         userCoupon.usedCoupon();

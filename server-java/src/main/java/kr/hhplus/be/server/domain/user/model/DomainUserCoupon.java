@@ -69,6 +69,7 @@ public class DomainUserCoupon {
                 .couponId(coupon.getId())
                 .couponNumber(coupon.getCouponNumber())
                 .type(coupon.getType())
+                .rate(coupon.getRate())
                 .discountPrice(coupon.getDiscountPrice())
                 .startDateTime(coupon.getStartDateTime())
                 .endDateTime(coupon.getEndDateTime())

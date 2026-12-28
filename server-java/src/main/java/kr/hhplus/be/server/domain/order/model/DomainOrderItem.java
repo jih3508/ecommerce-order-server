@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @ToString
+@NoArgsConstructor // Kafka 컨슈머가 JSON에서 객체를 만들 때 필요하다
 @AllArgsConstructor
 @Builder
 public class DomainOrderItem {

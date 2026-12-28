@@ -12,7 +12,7 @@ import java.util.List;
 @Repository
 public interface OrderProductHistoryJpaRepository extends JpaRepository<OrderProductHistory, Long> {
 
-    @Query("SELECT o.productId AS productId, SUM(o.quantity) AS totalQuantity " +
+    @Query("SELECT new kr.hhplus.be.server.domain.order.vo.OrderHistoryProductGroupVo(o.productId, CAST(SUM(o.quantity) AS integer)) " +
             "FROM OrderProductHistory o " +
             "WHERE o.createdDateTime >= :startDate " +
             "GROUP BY o.productId " +

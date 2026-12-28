@@ -15,6 +15,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class ProductRankRedisRepository {
 
+    private static final int TOP_PRODUCT_COUNT = 5; // 끝 인덱스도 포함되므로 조회할 때 1을 뺀다
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     private final RedisTemplate<String, Long> redisTemplate;
@@ -41,7 +42,7 @@ public class ProductRankRedisRepository {
         String dateStr = yesterday.format(DATE_FORMATTER);
         String key = RedisKeysPrefix.PRODUCT_RANK_KEY_PREFIX + dateStr;
         // Redis SortedSet은 기본적으로 오름차순이므로, 내림차순으로 가져오기 위해 reverseRangeWithScores 사용
-        return redisTemplate.opsForZSet().reverseRangeWithScores(key, 0, 5);
+        return redisTemplate.opsForZSet().reverseRangeWithScores(key, 0, TOP_PRODUCT_COUNT - 1);
     }
 
     public void decrementQuantity(Long productId, Integer quantity) {
