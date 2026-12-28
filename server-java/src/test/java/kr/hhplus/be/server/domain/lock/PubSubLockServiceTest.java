@@ -78,16 +78,20 @@ class PubSubLockServiceTest {
         ExecutorService executorService = Executors.newFixedThreadPool(threadCount);
         CountDownLatch latch = new CountDownLatch(threadCount);
         AtomicInteger successCount = new AtomicInteger(0);
+        AtomicInteger running = new AtomicInteger(0);
+        AtomicInteger maxRunning = new AtomicInteger(0);
         AtomicInteger failCount = new AtomicInteger(0);
 
         // when
         for (int i = 0; i < threadCount; i++) {
             executorService.submit(() -> {
                 try {
-                    pubSubLockService.executeWithLock(testKey, 1000L, 5000L, TimeUnit.MILLISECONDS, () -> {
+                    pubSubLockService.executeWithLock(testKey, 5000L, 5000L, TimeUnit.MILLISECONDS, () -> {
                         try {
                             // 짧은 시간 슬립하여 다른 스레드가 락 획득을 시도하도록 함
+                            maxRunning.accumulateAndGet(running.incrementAndGet(), Math::max);
                             Thread.sleep(100);
+                            running.decrementAndGet();
                             successCount.incrementAndGet();
                             return "success";
                         } catch (InterruptedException e) {
@@ -108,8 +112,10 @@ class PubSubLockServiceTest {
         // then
         latch.await();
 
-        assertThat(successCount.get()).isEqualTo(1);
-        assertThat(failCount.get()).isEqualTo(threadCount - 1);
+        // 대기 시간 안에 차례로 락을 얻으므로 모두 성공하고, 동시에 실행된 작업은 항상 하나여야 함
+        assertThat(maxRunning.get()).isEqualTo(1);
+        assertThat(successCount.get()).isEqualTo(threadCount);
+        assertThat(failCount.get()).isZero();
 
         executorService.shutdown();
     }
@@ -121,6 +127,8 @@ class PubSubLockServiceTest {
         ExecutorService executorService = Executors.newFixedThreadPool(threadCount);
         CountDownLatch latch = new CountDownLatch(threadCount);
         AtomicInteger successCount = new AtomicInteger(0);
+        AtomicInteger running = new AtomicInteger(0);
+        AtomicInteger maxRunning = new AtomicInteger(0);
 
         // when
         // 각 스레드가 모든 락을 획득하려고 시도
@@ -131,7 +139,9 @@ class PubSubLockServiceTest {
                         pubSubLockService.executeWithLockList(testKeys, 5000L, 10000L, TimeUnit.MILLISECONDS, () -> {
                             try {
                                 // 짧은 시간 슬립하여 다른 스레드가 락 획득을 시도하도록 함
+                                maxRunning.accumulateAndGet(running.incrementAndGet(), Math::max);
                                 Thread.sleep(100);
+                                running.decrementAndGet();
                                 successCount.incrementAndGet();
                                 return "success";
                             } catch (InterruptedException e) {
@@ -151,7 +161,9 @@ class PubSubLockServiceTest {
         // then
         latch.await();
 
-        assertThat(successCount.get()).isEqualTo(1);
+        // 대기 시간 안에 차례로 락을 얻으므로 모두 성공하고, 동시에 실행된 작업은 항상 하나여야 함
+        assertThat(maxRunning.get()).isEqualTo(1);
+        assertThat(successCount.get()).isEqualTo(threadCount);
 
         executorService.shutdown();
     }

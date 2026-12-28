@@ -1,5 +1,8 @@
 package kr.hhplus.be.server.interfaces.api.coupon;
 
+import kr.hhplus.be.server.common.util.RedisKeysPrefix;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
 import kr.hhplus.be.server.interfaces.api.coupon.request.CouponIssueRequest;
 import kr.hhplus.be.server.support.E2ETest;
 import org.junit.jupiter.api.DisplayName;
@@ -15,6 +18,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @Sql(scripts = {"/sql/test-data.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 public class CouponControllerE2ETest extends E2ETest {
+
+    @Autowired
+    private RedisTemplate<String, Long> redisTemplate;
 
     @Test
     @DisplayName("사용자 쿠폰 목록 조회 E2E 테스트")
@@ -43,6 +49,7 @@ public class CouponControllerE2ETest extends E2ETest {
         Long userId = 2L; // 사용자 2는 아직 쿠폰을 가지고 있지 않음
         CouponIssueRequest request = new CouponIssueRequest();
         request.setCouponId(2L); // RATE10 쿠폰
+        redisTemplate.opsForValue().set(RedisKeysPrefix.COUPON_KEY_PREFIX + 2L, 5L); // 발급 가능 수량은 Redis에서 관리
 
         // when & then
         // 1. 쿠폰 발급

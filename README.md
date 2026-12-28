@@ -6,7 +6,7 @@
 
 ## 기술 스택
 
-Java 17 · Spring Boot 3.4 · JPA · MySQL · Redis(Redisson) · Kafka · Testcontainers · REST Assured · k6 · Docker Compose · Prometheus
+Java 17 · Spring Boot 3.4 · JPA · MySQL · Redis(Redisson) · Kafka · Testcontainers · MockMvc · k6 · Docker Compose · Prometheus
 
 ## 핵심 설계
 
@@ -34,8 +34,8 @@ Java 17 · Spring Boot 3.4 · JPA · MySQL · Redis(Redisson) · Kafka · Testco
 
 ## 테스트
 
-- 테스트 메서드 약 200개: 단위, 통합(Testcontainers로 MySQL·Kafka), E2E(REST Assured), 동시성
-- 단위·컨트롤러 테스트(79개)는 Docker 없이 실행됩니다. 통합·동시성·E2E 테스트는 Redis를 로컬에서 쓰므로 `docker-compose up -d` 뒤에 실행하세요.
+- 테스트 메서드 약 200개: 단위, 통합(Testcontainers로 MySQL·Redis·Kafka), E2E(MockMvc), 동시성
+- 단위·컨트롤러 테스트는 Docker 없이 실행됩니다. 통합·동시성·E2E 테스트는 MySQL·Redis·Kafka를 Testcontainers로 직접 띄우므로 Docker만 켜져 있으면 됩니다(Kafka가 `localhost:9092`를 쓰므로 이 포트는 비워 두세요).
 - k6 부하 테스트 스크립트: [docs/report/k6](docs/report/k6) (기준·피크·스파이크·스트레스 등)
 
 ## 설계 문서

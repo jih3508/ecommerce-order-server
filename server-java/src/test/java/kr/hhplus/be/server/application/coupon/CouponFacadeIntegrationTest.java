@@ -1,5 +1,6 @@
 package kr.hhplus.be.server.application.coupon;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import kr.hhplus.be.server.common.dto.ApiExceptionResponse;
 import kr.hhplus.be.server.common.util.RedisKeysPrefix;
 import kr.hhplus.be.server.domain.coupon.model.CreateCoupon;
@@ -139,7 +140,7 @@ class CouponFacadeIntegrationTest extends IntegrationTest {
         // when & then
         assertThatThrownBy(() -> facade.issue(command))
                 .isInstanceOf(ApiExceptionResponse.class)
-                .hasMessage("발급할 쿠폰이 없습니다.");
+                .hasMessage("쿠폰 개수가 부족합니다.");
     }
 
     @Test
@@ -203,7 +204,7 @@ class CouponFacadeIntegrationTest extends IntegrationTest {
         assertThat(result.stream()
                 .filter(c -> c.getType() == CouponType.RATE)
                 .findFirst().orElseThrow()
-                .getIsUsed()).isTrue();
+                .getIsUsed()).isFalse(); // 방금 발급받아 아직 사용하지 않은 쿠폰
 
         assertThat(result.stream()
                 .filter(c -> c.getType() == CouponType.FLAT)
@@ -223,7 +224,7 @@ class CouponFacadeIntegrationTest extends IntegrationTest {
         // when & then
         assertThatThrownBy(() -> facade.issue(command))
                 .isInstanceOf(ApiExceptionResponse.class)
-                .hasMessage("쿠폰이 없습니다.");
+                .hasMessage("쿠폰 개수가 부족합니다.");
     }
 
     @Test
@@ -232,24 +233,21 @@ class CouponFacadeIntegrationTest extends IntegrationTest {
         // given
         CouponIssueCommand command = CouponIssueCommand.builder()
                 .userId(2L)
-                .couponId(2L) // 이미 발급된 쿠폰
+                .couponId(2L)
                 .build();
 
-        // when
         facade.issue(command);
 
-        // 같은 쿠폰 재발급 시도
-        // then - 비즈니스 요구사항에 따라 중복 발급을 허용할 수도 있고, 예외를 던질 수도 있음
-        // 현재 코드가 중복 발급을 어떻게 처리하는지에 따라 이 테스트를 수정해야 함
-        // 여기서는 중복 발급이 허용된다고 가정
-        facade.issue(command);
+        // when & then: 같은 쿠폰을 다시 발급하면 (user_id, coupon_id) 유니크 제약으로 거부된다
+        assertThatThrownBy(() -> facade.issue(command))
+                .isInstanceOf(DataIntegrityViolationException.class);
 
-        // 중복 발급 후 사용자 쿠폰 확인
+        // 쿠폰은 한 장만 있고, 실패한 발급이 줄인 수량은 되돌아온다
         List<CouponMeCommand> userCoupons = facade.getMeCoupons(2L);
         long count = redisTemplate.opsForValue().get(redisKey + command.getCouponId());
 
-        assertThat(count).isEqualTo(98L);
-        assertThat(userCoupons).hasSize(2); // 같은 쿠폰이 2개 있어야 함
+        assertThat(userCoupons).hasSize(1);
+        assertThat(count).isEqualTo(99L);
 
     }
 

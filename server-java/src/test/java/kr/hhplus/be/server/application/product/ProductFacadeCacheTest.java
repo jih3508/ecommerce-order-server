@@ -1,5 +1,6 @@
 package kr.hhplus.be.server.application.product;
 
+import org.junit.jupiter.api.AfterEach;
 import kr.hhplus.be.server.domain.product.model.DomainProductRank;
 import kr.hhplus.be.server.domain.product.service.ProductRankService;
 import kr.hhplus.be.server.infrastructure.product.entity.ProductCategory;
@@ -37,6 +38,7 @@ class ProductFacadeCacheTest{
     private ProductRankService productRankService;
 
     @BeforeEach
+    @AfterEach // 캐시를 남기면 다른 테스트의 랭킹 조회에 섞인다
     void setUp() {
         redisCleanup.flushAll();
     }

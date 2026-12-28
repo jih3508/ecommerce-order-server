@@ -41,3 +41,8 @@ spring:
     redis:
       host: localhost
       port: 6379
+
+# 테스트 컨텍스트마다 다른 컨슈머 그룹을 써서, 다른 컨텍스트가 주문 이벤트를 가로채지 않게 한다
+order:
+  kafka:
+    group-id: order-processing-group-${random.uuid}

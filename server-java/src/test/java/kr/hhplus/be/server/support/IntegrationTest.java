@@ -14,8 +14,12 @@ public abstract class IntegrationTest {
     @Autowired
     DatabaseCleanup databaseCleanup;
 
+    @Autowired
+    RedisCleanup redisCleanup;
+
     @AfterEach
-    void setUp() {
+    void cleanUp() {
         databaseCleanup.execute();
+        redisCleanup.flushAll();
     }
 }

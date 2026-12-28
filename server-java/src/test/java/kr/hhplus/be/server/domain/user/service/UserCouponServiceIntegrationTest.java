@@ -167,12 +167,13 @@ class UserCouponServiceIntegrationTest extends IntegrationTest {
         DomainCoupon coupon = couponRepository.create(createCoupon);
 
         //when
+        service.issue(userId, coupon.getId());
         service.useCoupon(userId, coupon.getId());
         DomainUserCoupon result = service.getUseCoupon(userId, coupon.getId());
 
         //then
         assertThat(result).isNotNull();
-        assertThat(result.getIsUsed()).isFalse();
+        assertThat(result.getIsUsed()).isTrue();
     }
 
     @Test

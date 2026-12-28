@@ -1,8 +1,12 @@
 package kr.hhplus.be.server.application.product;
 
+import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
+import kr.hhplus.be.server.common.util.RedisKeysPrefix;
+import org.springframework.data.redis.core.RedisTemplate;
+import java.util.UUID;
 import kr.hhplus.be.server.common.dto.ApiExceptionResponse;
 import kr.hhplus.be.server.domain.product.model.*;
-import kr.hhplus.be.server.domain.product.repository.ProductRankRepository;
 import kr.hhplus.be.server.domain.product.repository.ProductRepository;
 import kr.hhplus.be.server.domain.product.repository.ProductStockRepository;
 import kr.hhplus.be.server.infrastructure.product.entity.ProductCategory;
@@ -35,7 +39,10 @@ class ProductFacadeIntegrationTest extends IntegrationTest {
     private ProductStockRepository stockRepository;
 
     @Autowired
-    private ProductRankRepository rankRepository;
+    private RedisTemplate<String, Long> redisTemplate;
+
+    private final String rankKey = RedisKeysPrefix.PRODUCT_RANK_KEY_PREFIX
+            + LocalDate.now().minusDays(1).format(DateTimeFormatter.BASIC_ISO_DATE);
 
     private DomainProduct testProduct;
 
@@ -44,6 +51,7 @@ class ProductFacadeIntegrationTest extends IntegrationTest {
         // 테스트용 상품 생성
         CreateProduct createProduct = CreateProduct.builder()
                 .name("노트북")
+                .productNumber(UUID.randomUUID().toString())
                 .price(BigDecimal.valueOf(2_000_000))
                 .category(ProductCategory.ELECTRONIC_DEVICES)
                 .build();
@@ -56,14 +64,8 @@ class ProductFacadeIntegrationTest extends IntegrationTest {
                 .build();
         stockRepository.create(createStock);
 
-        // 테스트용 랭킹 데이터 생성
-        CreateProductRank rank = CreateProductRank.builder()
-                .productId(testProduct.getId())
-                .rank(1)
-                .totalQuantity(100)
-                .build();
-
-        rankRepository.saveAll(List.of(rank));
+        // 테스트용 랭킹 데이터 생성 (랭킹 조회는 Redis의 어제 날짜 키를 읽는다)
+        redisTemplate.opsForZSet().add(rankKey, testProduct.getId(), 100);
     }
 
     @Test
@@ -97,6 +99,7 @@ class ProductFacadeIntegrationTest extends IntegrationTest {
         // 추가 상품 및 랭킹 데이터 생성
         CreateProduct createProduct2 = CreateProduct.builder()
                 .name("스마트폰")
+                .productNumber(UUID.randomUUID().toString())
                 .price(BigDecimal.valueOf(1_000_000))
                 .category(ProductCategory.ELECTRONIC_DEVICES)
                 .build();
@@ -108,12 +111,7 @@ class ProductFacadeIntegrationTest extends IntegrationTest {
                 .build();
         stockRepository.create(createStock2);
 
-        CreateProductRank rank2 = CreateProductRank.builder()
-                .productId(product2.getId())
-                .rank(2)
-                .totalQuantity(80)
-                .build();
-        rankRepository.saveAll(List.of(rank2));
+        redisTemplate.opsForZSet().add(rankKey, product2.getId(), 80);
 
         // when
         List<DomainProductRank> rankList = productFacade.todayProductRank();
@@ -141,6 +139,7 @@ class ProductFacadeIntegrationTest extends IntegrationTest {
         // 다른 카테고리 상품 추가
         CreateProduct fashionProduct = CreateProduct.builder()
                 .name("티셔츠")
+                .productNumber(UUID.randomUUID().toString())
                 .price(BigDecimal.valueOf(30_000))
                 .category(ProductCategory.ETC)
                 .build();

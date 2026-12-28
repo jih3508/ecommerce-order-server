@@ -1,5 +1,6 @@
 package kr.hhplus.be.server.application.order;
 
+import java.util.ArrayList;
 import kr.hhplus.be.server.domain.coupon.model.CreateCoupon;
 import kr.hhplus.be.server.domain.coupon.model.DomainCoupon;
 import kr.hhplus.be.server.domain.coupon.repository.CouponRepository;
@@ -153,7 +154,7 @@ class OrderFacadeConcurrencyTest extends IntegrationTest {
     void 재고_부족_동시성_실패_테스트() throws InterruptedException {
         // given
         Long userId = 1L; // 동시성 테스트 사용자
-        Long productId = 1L; // 한정 수량 상품
+        Long productId = createProduct("한정상품", BigDecimal.valueOf(1_000), ProductCategory.ETC, 5).getProductId(); // 재고 5개
 
         // 10명의 사용자가 동시에 5개 재고의 상품을 1개씩 주문
         int concurrentUsers = 10;
@@ -200,14 +201,9 @@ class OrderFacadeConcurrencyTest extends IntegrationTest {
         // then
         log.info("성공한 주문 수: {}, 실패한 주문 수: {}", successCount.get(), failureCount.get());
 
-        // 성공한 주문은 5개 이하여야 함 (재고가 5개)
-        assertThat(successCount.get()).isLessThanOrEqualTo(5);
-
-        // 실패한 주문은 5개 이상이어야 함
-        assertThat(failureCount.get()).isGreaterThanOrEqualTo(5);
-
-        // 총 주문 시도는 10개
-        assertThat(successCount.get() + failureCount.get()).isEqualTo(10);
+        // 재고(5개)만큼만 성공하고 나머지는 실패해야 함
+        assertThat(successCount.get()).isEqualTo(5);
+        assertThat(failureCount.get()).isEqualTo(5);
 
         // 데이터베이스에서 실제 재고 확인
         DomainProductStock stock = productStockRepository.findByProductId(productId).get();
@@ -225,7 +221,7 @@ class OrderFacadeConcurrencyTest extends IntegrationTest {
         transactionTemplate.execute(status -> {
             // 기존 포인트 삭제 후 재설정
             pointRepository.delete(userId);
-            pointRepository.create(1L);
+            pointRepository.create(userId, BigDecimal.valueOf(4_000_000)); // 1,000,000원짜리 상품 4개
             return null;
         });
 
@@ -273,18 +269,13 @@ class OrderFacadeConcurrencyTest extends IntegrationTest {
         // then
         log.info("성공한 주문 수: {}, 실패한 주문 수: {}", successCount.get(), failureCount.get());
 
-        // 성공한 주문은 4개 이하여야 함 (포인트로 4개까지만 구매 가능)
-        assertThat(successCount.get()).isLessThanOrEqualTo(4);
-
-        // 실패한 주문은 4개 이상이어야 함
-        assertThat(failureCount.get()).isGreaterThanOrEqualTo(4);
-
-        // 총 주문 시도는 8개
-        assertThat(successCount.get() + failureCount.get()).isEqualTo(8);
+        // 포인트로 살 수 있는 4개만 성공하고 나머지는 실패해야 함
+        assertThat(successCount.get()).isEqualTo(4);
+        assertThat(failureCount.get()).isEqualTo(4);
 
         // 데이터베이스에서 실제 포인트 확인
         DomainPoint point = pointRepository.findByUserId(userId).get();
-        assertThat(point.getPoint()).isLessThanOrEqualTo(BigDecimal.ZERO); // 포인트가 소진되어야 함
+        assertThat(point.getPoint()).isEqualByComparingTo(BigDecimal.ZERO); // 포인트가 소진되어야 함
     }
 
     @Test
@@ -375,6 +366,8 @@ class OrderFacadeConcurrencyTest extends IntegrationTest {
     @DisplayName("랭킹 업데이트 동시성 테스트")
     void 랭킹_업데이트_동시성_테스트() throws InterruptedException {
         // given
+        createProduct("상품3", BigDecimal.valueOf(1_000), ProductCategory.ETC, 10); // 상품 id 1 ~ 3
+
         // 다수의 주문 이력 데이터 생성
         transactionTemplate.execute(status -> {
             for (int i = 1; i <= 3; i++) {
@@ -416,11 +409,10 @@ class OrderFacadeConcurrencyTest extends IntegrationTest {
         completionLatch.await(10, TimeUnit.SECONDS);
 
         // then
-        // 동시 업데이트로 인한 예외가 발생할 수 있음 (데이터베이스 락 충돌 등)
-        log.info("랭킹 업데이트 실패 수: {}", exceptionCount.get());
+        assertThat(exceptionCount.get()).isZero();
 
         // 랭킹 테이블에 데이터가 존재해야 함
-        List<DomainProductRank> ranks = productRankRepository.findAll();
+        List<DomainProductRank> ranks = new ArrayList<>(productRankRepository.findAll());
         assertThat(ranks).isNotEmpty();
 
         // 상품 ID에 따라 랭킹이 정렬되어 있어야 함
@@ -441,6 +433,8 @@ class OrderFacadeConcurrencyTest extends IntegrationTest {
         Long errorProductId = transactionTemplate.execute(status -> {
             CreateProduct createErrorProduct = CreateProduct.builder()
                     .name("에러발생상품")
+                    .productNumber(UUID.randomUUID().toString())
+                    .category(ProductCategory.ETC)
                     .price(new BigDecimal(999_999)) // 높은 가격으로 설정
                     .build();
             DomainProduct errorProduct = productRepository.create(createErrorProduct);
@@ -597,7 +591,10 @@ class OrderFacadeConcurrencyTest extends IntegrationTest {
         log.info(stock1.toString());
         log.info(stock2.toString());
 
-        assertThat(failureCount.get()).isGreaterThan(1);
+        // 두 주문의 재고 합(순대 30개)이 재고(20개)를 넘으므로 먼저 락을 얻은 하나만 성공한다
+        assertThat(failureCount.get()).isEqualTo(1);
+        assertThat(stock1.getQuantity()).isEqualTo(5);
+        assertThat(stock2.getQuantity()).isIn(0, 10);
 
 
     }

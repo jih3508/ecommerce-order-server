@@ -1,5 +1,6 @@
 package kr.hhplus.be.server.domain.product.service;
 
+import java.util.UUID;
 import kr.hhplus.be.server.common.dto.ApiExceptionResponse;
 import kr.hhplus.be.server.domain.product.model.CreateProduct;
 import kr.hhplus.be.server.domain.product.model.DomainProduct;
@@ -33,6 +34,7 @@ class ProductServiceIntegrationTest extends IntegrationTest {
     void setUp() {
         CreateProduct createProduct = CreateProduct.builder()
                 .name("노트북")
+                .productNumber(UUID.randomUUID().toString())
                 .price(BigDecimal.valueOf(2_000_000))
                 .category(ProductCategory.ELECTRONIC_DEVICES)
                 .build();

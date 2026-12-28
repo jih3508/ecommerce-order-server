@@ -19,7 +19,9 @@ public class KafkaTestContainersConfig {
         kafkaContainer = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.4.0"))
                 .withReuse(true)  // 컨테이너 재사용으로 테스트 속도 향상
                 .withStartupTimeout(Duration.ofMinutes(2));  // 시작 타임아웃 설정
-        kafkaContainer.setPortBindings(List.of("9092:9092"));
+        // 애플리케이션 설정이 localhost:9092로 고정돼 있어 외부 접속용 리스너(컨테이너 9093)를 9092로 연결한다.
+        // 컨테이너의 9092는 브로커 내부용이라 컨테이너 호스트 이름을 알려 주므로, 밖에서는 메시지를 주고받지 못한다
+        kafkaContainer.setPortBindings(List.of("9092:9093"));
         kafkaContainer.start();
     }
 

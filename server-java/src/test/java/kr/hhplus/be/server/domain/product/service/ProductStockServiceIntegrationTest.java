@@ -1,5 +1,6 @@
 package kr.hhplus.be.server.domain.product.service;
 
+import java.util.UUID;
 import kr.hhplus.be.server.common.dto.ApiExceptionResponse;
 import kr.hhplus.be.server.domain.product.model.CreateProduct;
 import kr.hhplus.be.server.domain.product.model.CreateProductStock;
@@ -36,6 +37,7 @@ class ProductStockServiceIntegrationTest extends IntegrationTest {
     void setup() {
         CreateProduct createProduct = CreateProduct.builder()
                 .name("노트북")
+                .productNumber(UUID.randomUUID().toString())
                 .price(BigDecimal.valueOf(2_000_000))
                 .category(ProductCategory.ELECTRONIC_DEVICES)
                 .build();
@@ -59,7 +61,7 @@ class ProductStockServiceIntegrationTest extends IntegrationTest {
         // when & then
         assertThatThrownBy(() -> service.getStock(productId))
         .isInstanceOf(ApiExceptionResponse.class)
-                .hasMessage("재고가 정보가 없습니다.");
+                .hasMessage("재고 정보가 없습니다.");
 
     }
 
@@ -67,7 +69,7 @@ class ProductStockServiceIntegrationTest extends IntegrationTest {
     @DisplayName("있는 상품 조회시 재고 정보가 조회가 된다.")
     void 상품O_조회(){
         // given
-        Long productId = 100L;
+        Long productId = 1L;
 
         // when
         DomainProductStock result = service.getStock(productId);

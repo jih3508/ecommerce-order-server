@@ -40,7 +40,7 @@ class PointServiceTest {
     @DisplayName("포인트 정보가 없은 경우 포인트 조회 살패 한다.")
     void 없는_포인트_조회(){
         // given, when
-        when(repository.findByUserIdLock(anyLong())).thenThrow(new ApiExceptionResponse(HttpStatus.NOT_FOUND, "포인트를 찾을 수 없습니다."));
+        when(repository.findByUserId(anyLong())).thenThrow(new ApiExceptionResponse(HttpStatus.NOT_FOUND, "포인트를 찾을 수 없습니다."));
 
         // then
         assertThatThrownBy(() -> service.getPoint(10L))
@@ -66,7 +66,7 @@ class PointServiceTest {
                 .build();
 
         // given, when
-        when(repository.findByUserIdLock(1L)).thenReturn(Optional.of(expected));
+        when(repository.findByUserId(1L)).thenReturn(Optional.of(expected));
 
         DomainPoint point = service.getPoint(1L);
 

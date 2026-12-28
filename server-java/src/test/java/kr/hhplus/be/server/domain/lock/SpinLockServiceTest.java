@@ -91,6 +91,8 @@ class SpinLockServiceTest {
         ExecutorService executorService = Executors.newFixedThreadPool(threadCount);
         CountDownLatch latch = new CountDownLatch(threadCount);
         AtomicInteger successCount = new AtomicInteger(0);
+        AtomicInteger running = new AtomicInteger(0);
+        AtomicInteger maxRunning = new AtomicInteger(0);
         AtomicInteger failCount = new AtomicInteger(0);
 
         // 각 스레드에서 실행할 작업
@@ -99,7 +101,9 @@ class SpinLockServiceTest {
                 lockService.executeWithLock(testKey, 1L, 5L, TimeUnit.SECONDS, () -> {
                     try {
                         // 스레드 실행 시간을 조금 주어 경합 상황 만들기
-                        Thread.sleep(100);
+                        maxRunning.accumulateAndGet(running.incrementAndGet(), Math::max);
+                        Thread.sleep(50);
+                        running.decrementAndGet();
                         successCount.incrementAndGet();
                         return "Success";
                     } catch (InterruptedException e) {
@@ -125,8 +129,10 @@ class SpinLockServiceTest {
         //then
         log.info("success count: {}", successCount.get());
         log.info("fail count: {}", failCount.get());
-        assertThat(successCount.get()).isEqualTo(1);
-        assertThat(failCount.get()).isEqualTo(threadCount - 1);
+        // 재시도하며 차례로 락을 얻으므로 모두 성공하고, 동시에 실행된 작업은 항상 하나여야 함
+        assertThat(maxRunning.get()).isEqualTo(1);
+        assertThat(successCount.get()).isEqualTo(threadCount);
+        assertThat(failCount.get()).isZero();
 
     }
 

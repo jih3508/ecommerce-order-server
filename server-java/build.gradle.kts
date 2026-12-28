@@ -23,6 +23,9 @@ repositories {
 	mavenCentral()
 }
 
+// Docker 29부터 API 1.44 미만 요청을 거부해 Spring Boot 3.4.1 기본 버전(1.20.4)으로는 컨테이너가 뜨지 않는다
+extra["testcontainers.version"] = "1.21.4"
+
 dependencyManagement {
 	imports {
 		mavenBom("org.springframework.cloud:spring-cloud-dependencies:2024.0.0")
@@ -79,7 +82,7 @@ dependencies{
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
 	// Kafka 의존성
-	testImplementation("org.testcontainers:kafka:1.19.0")
+	testImplementation("org.testcontainers:kafka")
 	testImplementation("org.springframework.kafka:spring-kafka-test")
 }
 

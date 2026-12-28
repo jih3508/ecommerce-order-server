@@ -99,6 +99,14 @@ class CouponFacadeConcurrencyTest extends IntegrationTest {
         );
     }
 
+    List<Long> createUsers(int count) {
+        List<Long> ids = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            ids.add(createUser("couponuser" + i, "쿠폰테스트유저" + i).getId());
+        }
+        return ids;
+    }
+
     @AfterEach
     void tearDown() {
         executorService.shutdownNow();
@@ -108,15 +116,8 @@ class CouponFacadeConcurrencyTest extends IntegrationTest {
     @DisplayName("한정 수량 쿠폰 동시 발급 테스트")
     void 한정_수량_쿠폰_동시_발급_테스트() throws InterruptedException {
         // given
-        // 테스트 사용자 생성
-        Long userId = transactionTemplate.execute(status -> {
-            CreateUser createUser = CreateUser.builder()
-                    .name("쿠폰테스트유저")
-                    .id("couponuser")
-                    .build();
-            User user = userRepository.create(createUser);
-            return user.getId();
-        });
+        // 테스트 사용자 20명 생성 (같은 사용자는 같은 쿠폰을 한 번만 받을 수 있다)
+        List<Long> userIds = createUsers(20);
 
         // 10개 한정 쿠폰 생성
         Long limitedCouponId = transactionTemplate.execute(status -> {
@@ -149,7 +150,7 @@ class CouponFacadeConcurrencyTest extends IntegrationTest {
                     latch.await();
 
                     CouponIssueCommand command = CouponIssueCommand.builder()
-                            .userId(userId)
+                            .userId(userIds.get(userIdx))
                             .couponId(limitedCouponId)
                             .build();
 
@@ -174,22 +175,17 @@ class CouponFacadeConcurrencyTest extends IntegrationTest {
         // then
         log.info("성공한 발급 수: {}, 실패한 발급 수: {}", successCount.get(), failureCount.get());
 
-        // 성공한 발급은 10개 이하여야 함 (쿠폰이 10개)
-        assertThat(successCount.get()).isLessThanOrEqualTo(10);
-
-        // 실패한 발급은 10개 이상이어야 함
-        assertThat(failureCount.get()).isGreaterThanOrEqualTo(10);
-
-        // 총 발급 시도는 20개
-        assertThat(successCount.get() + failureCount.get()).isEqualTo(20);
+        // 쿠폰 수량(10개)만큼만 성공하고 나머지는 실패해야 함
+        assertThat(successCount.get()).isEqualTo(10);
+        assertThat(failureCount.get()).isEqualTo(10);
 
         // 레디스에서 실제 쿠폰 남은 수량 확인
         long count = redisTemplate.opsForValue().get(redisKey + limitedCouponId);
-        assertThat(count).isLessThan(0); // 모든 쿠폰이 소진되어야 함
+        assertThat(count).isZero(); // 모든 쿠폰이 소진되어야 함
 
         // 사용자에게 발급된 쿠폰 수 확인
-        List<DomainUserCoupon> userCoupons = userCouponService.getUserCoupons(userId);
-        assertThat(userCoupons.size()).isEqualTo(successCount.get());
+        int issuedCount = userIds.stream().mapToInt(id -> userCouponService.getUserCoupons(id).size()).sum();
+        assertThat(issuedCount).isEqualTo(successCount.get());
     }
 
     @Test
@@ -268,14 +264,9 @@ class CouponFacadeConcurrencyTest extends IntegrationTest {
 
         log.info("성공한 발급 수: {}, 실패한 발급 수: {}", successCount, failureCount);
 
-        // 성공한 발급은 5개 이하여야 함 (쿠폰이 5개)
-        assertThat(successCount).isLessThanOrEqualTo(5);
-
-        // 실패한 발급은 5개 이상이어야 함
-        assertThat(failureCount).isGreaterThanOrEqualTo(5);
-
-        // 총 발급 시도는 10개
-        assertThat(successCount + failureCount).isEqualTo(10);
+        // 쿠폰 수량(5개)만큼만 성공하고 나머지는 실패해야 함
+        assertThat(successCount).isEqualTo(5);
+        assertThat(failureCount).isEqualTo(5);
 
         // 데이터베이스에서 실제 쿠폰 남은 수량 확인
         //DomainCoupon coupon = couponService.getCoupon(limitedCouponId);
@@ -283,7 +274,7 @@ class CouponFacadeConcurrencyTest extends IntegrationTest {
 
         // 레디스에서 실제 쿠폰 남은 수량 확인
         long count = redisTemplate.opsForValue().get(redisKey + limitedCouponId);
-        assertThat(count).isLessThan(0); // 모든 쿠폰이 소진되어야 함
+        assertThat(count).isZero(); // 모든 쿠폰이 소진되어야 함
 
         // 각 사용자별 쿠폰 발급 확인
         for (Long userId : userIds) {
@@ -463,14 +454,16 @@ class CouponFacadeConcurrencyTest extends IntegrationTest {
 
         redisTemplate.opsForValue().set(redisKey + coupon1.getId(), quantity.longValue());
         int numberOfThreads = 10;
+        List<Long> userIds = createUsers(numberOfThreads); // 서로 다른 사용자 10명
         ExecutorService executorService = Executors.newFixedThreadPool(numberOfThreads);
         CountDownLatch latch = new CountDownLatch(numberOfThreads);
 
         // when
         for (int i = 0; i < numberOfThreads; i++) {
+            final int userIdx = i;
             executorService.submit(() -> {
                 try {
-                    Long userId = users.get((int) (Math.random() % users.size())).getId();
+                    Long userId = userIds.get(userIdx);
                     facade.issue(CouponIssueCommand.of(userId, coupon1.getId()));
                 }finally {
                     latch.countDown();
@@ -511,14 +504,16 @@ class CouponFacadeConcurrencyTest extends IntegrationTest {
 
         redisTemplate.opsForValue().set(redisKey + coupon1.getId(), quantity.longValue());
         int numberOfThreads = 10;
+        List<Long> userIds = createUsers(numberOfThreads); // 서로 다른 사용자 10명
         ExecutorService executorService = Executors.newFixedThreadPool(numberOfThreads);
         CountDownLatch latch = new CountDownLatch(numberOfThreads);
 
         // when
         for (int i = 0; i < numberOfThreads; i++) {
+            final int userIdx = i;
             executorService.submit(() -> {
                 try {
-                    Long userId = users.get((int) (Math.random() % users.size())).getId();
+                    Long userId = userIds.get(userIdx);
                     facade.issue(CouponIssueCommand.of(userId, coupon1.getId()));
                     successCount.incrementAndGet();
                 }catch (Exception e){
@@ -539,5 +534,47 @@ class CouponFacadeConcurrencyTest extends IntegrationTest {
         assertThat(successCount.get()).isEqualTo(5);
         assertThat(failCount.get()).isEqualTo(5);
 
+    }
+
+    @Test
+    @DisplayName("같은 사용자가 같은 쿠폰을 동시에 여러 번 신청해도 한 장만 발급된다.")
+    void 같은_사용자_동시_중복_발급() throws InterruptedException {
+        // given: 수량보다 요청이 많아, 되돌린 수량이 묻히지 않는지도 함께 확인한다
+        long quantity = 5L;
+        DomainCoupon coupon = couponRepository.create(CreateCoupon.builder()
+                .couponNumber(UUID.randomUUID().toString())
+                .type(CouponType.FLAT)
+                .discountPrice(BigDecimal.valueOf(10_000))
+                .startDateTime(LocalDateTime.now().minusDays(1))
+                .endDateTime(LocalDateTime.now().plusDays(30))
+                .quantity((int) quantity)
+                .build());
+        redisTemplate.opsForValue().set(redisKey + coupon.getId(), quantity);
+
+        int requests = 10;
+        AtomicInteger successCount = new AtomicInteger(0);
+        CountDownLatch completionLatch = new CountDownLatch(requests);
+
+        // when
+        for (int i = 0; i < requests; i++) {
+            executorService.submit(() -> {
+                try {
+                    latch.await();
+                    facade.issue(CouponIssueCommand.of(user1.getId(), coupon.getId()));
+                    successCount.incrementAndGet();
+                } catch (Exception e) {
+                    log.info("중복 발급 거부: {}", e.getMessage());
+                } finally {
+                    completionLatch.countDown();
+                }
+            });
+        }
+        latch.countDown();
+        assertThat(completionLatch.await(10, TimeUnit.SECONDS)).isTrue();
+
+        // then
+        assertThat(successCount.get()).isEqualTo(1);
+        assertThat(userCouponService.getUserCoupons(user1.getId())).hasSize(1);
+        assertThat(redisTemplate.opsForValue().get(redisKey + coupon.getId())).isEqualTo(quantity - 1);
     }
 }

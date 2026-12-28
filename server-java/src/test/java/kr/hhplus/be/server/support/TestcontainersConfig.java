@@ -1,39 +1,42 @@
 package kr.hhplus.be.server.support;
 
-import org.junit.jupiter.api.extension.BeforeAllCallback;
-import org.junit.jupiter.api.extension.ExtensionContext;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistrar;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.MySQLContainer;
-import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.utility.DockerImageName;
 
+/**
+ * 테스트용 MySQL·Redis를 컨테이너로 띄운다. 개발용 DB·Redis(localhost:3306, 6379)는 건드리지 않는다.
+ * 컨테이너는 테스트 실행 전체에서 하나씩만 쓰고, 끝나면 Testcontainers가 정리한다.
+ */
 @Configuration
-public class TestcontainersConfig implements BeforeAllCallback {
+public class TestcontainersConfig {
 
-    @Container
-    static MySQLContainer<?> mysql = new MySQLContainer<>(DockerImageName.parse("mysql:8.0"))
+    private static final MySQLContainer<?> mysql = new MySQLContainer<>(DockerImageName.parse("mysql:8.0"))
             .withDatabaseName("hhplus_test")
             .withUsername("test")
-            .withPassword("test");
+            .withPassword("test")
+            .withInitScript("sql/schema.sql");
 
+    private static final GenericContainer<?> redis = new GenericContainer<>(DockerImageName.parse("redis:6.2.6-alpine"))
+            .withExposedPorts(6379);
 
-    @DynamicPropertySource
-    static void registerProperties(DynamicPropertyRegistry registry) {
-        System.out.println(mysql.getJdbcUrl());
-        registry.add("spring.datasource.url", ()-> mysql.getJdbcUrl() + "?characterEncoding=UTF-8&serverTimezone=UTC");
-        registry.add("spring.datasource.username", mysql::getUsername);
-        registry.add("spring.datasource.password", mysql::getPassword);
+    static {
+        mysql.start();
+        redis.start();
     }
 
-
-    @Override
-    public void beforeAll(ExtensionContext context) throws Exception {
-        if (mysql.isRunning()) {
-            mysql.stop();
-        }
-
-        mysql.start();
+    @Bean
+    public DynamicPropertyRegistrar containerProperties() {
+        return registry -> {
+            registry.add("spring.datasource.url",
+                    () -> mysql.getJdbcUrl() + "?characterEncoding=UTF-8&serverTimezone=UTC");
+            registry.add("spring.datasource.username", mysql::getUsername);
+            registry.add("spring.datasource.password", mysql::getPassword);
+            registry.add("spring.data.redis.host", redis::getHost);
+            registry.add("spring.data.redis.port", redis::getFirstMappedPort);
+        };
     }
 }

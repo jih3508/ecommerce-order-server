@@ -1,21 +1,16 @@
 package kr.hhplus.be.server.support;
 
 import kr.hhplus.be.server.ServerApplication;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import javax.sql.DataSource;
-import java.sql.Connection;
 
 @SpringBootTest(
     classes = ServerApplication.class,
@@ -24,7 +19,7 @@ import java.sql.Connection;
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
-@Sql(scripts = {"/sql/init.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+@Sql(scripts = {"/sql/test-data.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 public abstract class E2ETest {
     
     @Autowired
@@ -34,22 +29,11 @@ public abstract class E2ETest {
     protected ObjectMapper objectMapper;
 
     @Autowired
-    protected DatabaseCleanup databaseCleanup;
+    RedisCleanup redisCleanup;
 
-    @Autowired
-    DataSource dataSource;
-
-    @BeforeEach
-    void setUp() {
-
-//        databaseCleanup.execute();
-//
-//        try (Connection conn = dataSource.getConnection()) {
-//            // 자신의 script path 넣어주면 됨
-//            ScriptUtils.executeSqlScript(conn, new ClassPathResource("/sql/test-data.sql"));
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//        }
-
+    // DB는 @Transactional로 롤백되지만 Redis는 롤백되지 않으므로 직접 비운다
+    @AfterEach
+    void cleanUpRedis() {
+        redisCleanup.flushAll();
     }
 }

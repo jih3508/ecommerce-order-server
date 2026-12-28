@@ -1,5 +1,10 @@
 package kr.hhplus.be.server.interfaces.api.product;
 
+import kr.hhplus.be.server.common.util.RedisKeysPrefix;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
+import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 import kr.hhplus.be.server.support.E2ETest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,6 +17,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 //@Sql(scripts = {"/sql/test-data.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
 public class ProductControllerE2ETest extends E2ETest {
+
+    @Autowired
+    private RedisTemplate<String, Long> redisTemplate;
 
     @Test
     @DisplayName("상품 정보 조회 E2E 테스트")
@@ -46,6 +54,12 @@ public class ProductControllerE2ETest extends E2ETest {
     @Test
     @DisplayName("상위 상품 랭킹 조회 E2E 테스트")
     void getTopProductsE2ETest() throws Exception {
+        // given: 어제 날짜 키의 판매량
+        String key = RedisKeysPrefix.PRODUCT_RANK_KEY_PREFIX + LocalDate.now().minusDays(1).format(DateTimeFormatter.BASIC_ISO_DATE);
+        redisTemplate.opsForZSet().add(key, 1L, 30);
+        redisTemplate.opsForZSet().add(key, 2L, 20);
+        redisTemplate.opsForZSet().add(key, 3L, 10);
+
         // when & then
         mockMvc.perform(get("/api/products/top"))
                 .andDo(print())

@@ -37,7 +37,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @ActiveProfiles("test")
 public class KafkaIntegrationTest {
 
-    private static final String TEST_TOPIC = "test-topic";
+    // 테스트끼리 메시지가 섞이지 않도록 테스트마다 다른 토픽을 쓴다
+    private final String testTopic = "test-topic-" + UUID.randomUUID();
     private static final Logger log = LoggerFactory.getLogger(KafkaIntegrationTest.class);
     private KafkaProducer<String, String> producer;
     private KafkaConsumer<String, String> consumer;
@@ -67,12 +68,12 @@ public class KafkaIntegrationTest {
                 StringDeserializer.class.getName());
         consumerProps.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
                 StringDeserializer.class.getName());
-        consumerProps.put(ConsumerConfig.GROUP_ID_CONFIG, "test-group");
+        consumerProps.put(ConsumerConfig.GROUP_ID_CONFIG, "test-group-" + UUID.randomUUID());
         consumerProps.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
         consumerProps.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
 
         consumer = new KafkaConsumer<>(consumerProps);
-        consumer.subscribe(Collections.singletonList(TEST_TOPIC));
+        consumer.subscribe(Collections.singletonList(testTopic));
     }
 
     @AfterEach
@@ -104,13 +105,13 @@ public class KafkaIntegrationTest {
         String testMessage = "Hello Kafka!";
 
         // When - 메시지 전송
-        ProducerRecord<String, String> record = new ProducerRecord<>(TEST_TOPIC, testKey, testMessage);
+        ProducerRecord<String, String> record = new ProducerRecord<>(testTopic, testKey, testMessage);
         Future<RecordMetadata> future = producer.send(record);
         RecordMetadata metadata = future.get();
 
         // Then - 전송 확인
         assertNotNull(metadata);
-        assertEquals(TEST_TOPIC, metadata.topic());
+        assertEquals(testTopic, metadata.topic());
         assertTrue(metadata.offset() >= 0);
 
         // When - 메시지 수신
@@ -121,7 +122,7 @@ public class KafkaIntegrationTest {
         ConsumerRecord<String, String> receivedRecord = records.iterator().next();
         assertThat(testKey).isEqualTo(receivedRecord.key());
         assertThat(testMessage).isEqualTo(receivedRecord.value());
-        assertThat(TEST_TOPIC).isEqualTo(receivedRecord.topic());
+        assertThat(testTopic).isEqualTo(receivedRecord.topic());
 
         log.info("Received - Key: {}, Value: {}, Partition: {}, Offset: {}",
                 receivedRecord.key(), receivedRecord.value(), receivedRecord.partition(), receivedRecord.offset());
@@ -135,7 +136,7 @@ public class KafkaIntegrationTest {
         // When - 여러 메시지 전송
         for (int i = 0; i < messageCount; i++) {
             ProducerRecord<String, String> record = new ProducerRecord<>(
-                    TEST_TOPIC,
+                    testTopic,
                     "key-" + i,
                     "message-" + i
             );

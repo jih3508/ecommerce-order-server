@@ -1,5 +1,6 @@
 package kr.hhplus.be.server.domain.coupon.service;
 
+import static org.assertj.core.api.Assertions.assertThatCode;
 import kr.hhplus.be.server.common.dto.ApiExceptionResponse;
 import kr.hhplus.be.server.common.util.RedisKeysPrefix;
 import kr.hhplus.be.server.domain.coupon.model.CreateCoupon;
@@ -75,7 +76,7 @@ class CouponServiceIntegrationTest extends IntegrationTest {
         Long couponId = 100L;
 
         // when, then
-        assertThatThrownBy(() -> service.issueCoupon(couponId))
+        assertThatThrownBy(() -> service.getCoupon(couponId))
                 .isInstanceOf(ApiExceptionResponse.class)
                 .hasMessage("쿠폰이 없습니다.");
 
@@ -88,7 +89,7 @@ class CouponServiceIntegrationTest extends IntegrationTest {
         Long couponId = 1L;
 
         //when
-        DomainCoupon coupon = service.issueCoupon(couponId);
+        DomainCoupon coupon = service.getCoupon(couponId);
 
         //then
         assertThat(coupon).isNotNull();
@@ -121,7 +122,7 @@ class CouponServiceIntegrationTest extends IntegrationTest {
 
         //then
         assertThat(result).isNotNull();
-        assertThat(result.getQuantity()).isEqualTo(coupon.getQuantity());
+        assertThat(result.getQuantity()).isEqualTo(coupon.getQuantity() - 1);
 
     }
 
@@ -170,5 +171,23 @@ class CouponServiceIntegrationTest extends IntegrationTest {
         assertThat(count).isEqualTo(101L);
     }
 
+    @Test
+    @DisplayName("수량이 없을 때 온 발급 요청은 수량을 음수로 만들지 않아, 되돌린 쿠폰을 다시 발급할 수 있다.")
+    void 발급_쿠폰_원복_후_재발급(){
+        //given: 1개 남은 쿠폰을 한 요청이 가져가고, 다른 요청들은 수량 부족으로 실패
+        Long couponId = 1L;
+        redisTemplate.opsForValue().set(RedisKeysPrefix.COUPON_KEY_PREFIX + couponId, 1L);
+        service.checkCouponCounter(couponId);
+        for (int i = 0; i < 3; i++) {
+            assertThatThrownBy(() -> service.checkCouponCounter(couponId))
+                    .isInstanceOf(ApiExceptionResponse.class);
+        }
 
+        // when: 먼저 가져간 요청이 발급에 실패해 수량을 되돌림
+        service.resetCouponCounter(couponId);
+
+        // then
+        assertThat(redisTemplate.opsForValue().get(RedisKeysPrefix.COUPON_KEY_PREFIX + couponId)).isEqualTo(1L);
+        assertThatCode(() -> service.checkCouponCounter(couponId)).doesNotThrowAnyException();
+    }
 }

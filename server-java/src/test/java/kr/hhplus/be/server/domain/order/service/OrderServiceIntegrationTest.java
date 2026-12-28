@@ -129,7 +129,7 @@ class OrderServiceIntegrationTest extends IntegrationTest {
         assertThat(score1).isNotNull();
         assertThat(score2).isNotNull();
         assertThat(score3).isNotNull();
-        assertThat(score1).isEqualTo(orderItem1.getQuantity());
+        assertThat(score1).isEqualTo(orderItem1.getQuantity().longValue());
 
     }
 

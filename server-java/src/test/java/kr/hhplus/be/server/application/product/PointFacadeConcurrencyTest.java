@@ -77,12 +77,7 @@ class PointFacadeConcurrencyTest extends IntegrationTest {
             User user = userRepository.create(createUser);
 
             // 초기 포인트 설정
-            DomainPoint point = DomainPoint.builder()
-                    .id(user.getId())
-                    .userId(user.getId())
-                    .point(new BigDecimal(1000))  // 초기 포인트 1,000원
-                    .build();
-            pointRepository.save(point);
+            pointRepository.create(user.getId(), new BigDecimal(1000)); // 초기 포인트 1,000원
 
             // 한도 근접 사용자 생성
             createUser = CreateUser.builder()
@@ -92,12 +87,7 @@ class PointFacadeConcurrencyTest extends IntegrationTest {
             User limitUser = userRepository.create(createUser);
 
             // 한도에 근접한 초기 포인트 설정
-            DomainPoint limitPoint = DomainPoint.builder()
-                    .id(limitUser.getId())
-                    .userId(limitUser.getId())
-                    .point(new BigDecimal(999_000_000))  // 한도(10억)에 근접한 포인트
-                    .build();
-            pointRepository.save(limitPoint);
+            pointRepository.create(limitUser.getId(), new BigDecimal(999_000_000));  // 한도(10억)에 근접한 포인트
 
             return null;
         });
@@ -331,6 +321,7 @@ class PointFacadeConcurrencyTest extends IntegrationTest {
                 .count();
 
         assertThat(chargeHistories).isEqualTo(chargeSuccessCount.get());
+        assertThat(useSuccessCount.get()).isPositive(); // 사용이 모두 실패하면 동시성을 확인한 것이 아니다
         // 사용 이력은 별도로 만들지 않았으므로 확인하지 않음
     }
 

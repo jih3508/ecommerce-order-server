@@ -1,5 +1,10 @@
 package kr.hhplus.be.server.application.order;
 
+import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.argThat;
+import kr.hhplus.be.server.domain.order.model.OrderEvent;
+import kr.hhplus.be.server.common.event.order.ExternalDataTransmissionPublisher;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import kr.hhplus.be.server.common.dto.ApiExceptionResponse;
 import kr.hhplus.be.server.common.util.RedisKeysPrefix;
 import kr.hhplus.be.server.domain.coupon.model.CreateCoupon;
@@ -102,6 +107,9 @@ class OrderFacadeIntegrationTest extends IntegrationTest {
     @MockitoBean
     private ExternalTransmissionService externalTransmissionService;
 
+    @MockitoSpyBean
+    private ExternalDataTransmissionPublisher orderEventPublisher;
+
 
     private String redisKey = RedisKeysPrefix.PRODUCT_RANK_KEY_PREFIX;
 
@@ -110,6 +118,8 @@ class OrderFacadeIntegrationTest extends IntegrationTest {
 
     @BeforeEach
     void setUp() {
+        when(externalTransmissionService.sendOrderData(any())).thenReturn(true);
+
         // 사용자 생성
         CreateUser createUser = CreateUser.builder()
                 .name("테스트유저")
@@ -192,6 +202,12 @@ class OrderFacadeIntegrationTest extends IntegrationTest {
         redisTemplate.delete(redisKey);
     }
 
+    // 커밋 뒤 Kafka를 거쳐 비동기로 전송되므로, 이번에 만든 주문이 한 번 전송될 때까지 기다린다
+    private void verifySentOnce(DomainOrder order) {
+        verify(externalTransmissionService, timeout(20_000).times(1))
+                .sendOrderData(argThat(sent -> sent != null && sent.getOrderNumber().equals(order.getOrderNumber())));
+    }
+
     @AfterEach
     void tearDown() {
         // 레디스 key 삭제
@@ -231,7 +247,7 @@ class OrderFacadeIntegrationTest extends IntegrationTest {
 
 
         // 이벤트 Listner 동작 여부
-        verify(externalTransmissionService, never()).sendOrderData(any(DomainOrder.class));
+        verify(orderEventPublisher, never()).sendOrderEvent(any(OrderEvent.class));
     }
 
     @Test
@@ -309,7 +325,7 @@ class OrderFacadeIntegrationTest extends IntegrationTest {
         assertThat(score1).isEqualTo(item1.getQuantity());
 
         // 이벤트 Listner
-        verify(externalTransmissionService, timeout(10_000).times(1)).sendOrderData(any(DomainOrder.class));
+        verifySentOnce(orders.get(orders.size() - 1));
 
     }
 
@@ -354,18 +370,13 @@ class OrderFacadeIntegrationTest extends IntegrationTest {
         assertThat(beforeStock2).isEqualTo(afterStock2);
         assertThat(beforeStock3).isEqualTo(afterStock3);
 
-        // 레디스 저장 된것 확인
-        LocalDate today = LocalDate.now();
-        String todayStr = today.format(DATE_FORMATTER);
-        String key = redisKey + todayStr;
-        Long score1 = redisTemplate.opsForZSet().score(key, 2L).longValue();
-        Long score2 = redisTemplate.opsForZSet().score(key, 3L).longValue();
+        // 롤백된 주문은 랭킹에도 남지 않아야 함
+        String key = redisKey + LocalDate.now().format(DATE_FORMATTER);
+        assertThat(redisTemplate.opsForZSet().score(key, 2L)).isNull();
+        assertThat(redisTemplate.opsForZSet().score(key, 3L)).isNull();
 
-        assertThat(score1).isZero();
-        assertThat(score2).isZero();
-
-
-        verify(externalTransmissionService, never()).sendOrderData(any(DomainOrder.class));
+        // 이벤트도 발행되지 않아야 함
+        verify(orderEventPublisher, never()).sendOrderEvent(any(OrderEvent.class));
 
     }
 
@@ -413,7 +424,7 @@ class OrderFacadeIntegrationTest extends IntegrationTest {
         assertThat(beforePoint.subtract(new BigDecimal(45_000))).isEqualTo(afterPoint);
 
         // 외부 플랫품 이벤트 리스너 동작 확인
-        verify(externalTransmissionService, timeout(10_000).times(1)).sendOrderData(any(DomainOrder.class));
+        verifySentOnce(orders.get(orders.size() - 1));
     }
 
     @Test
@@ -468,7 +479,7 @@ class OrderFacadeIntegrationTest extends IntegrationTest {
         assertThat(pointHistories).isEmpty();
 
         // 외부 플랫품 이벤트 리스너 동작 확인
-        verify(externalTransmissionService, timeout(10_000).times(1)).sendOrderData(any(DomainOrder.class));
+        verifySentOnce(orders.get(orders.size() - 1));
     }
 
     @Test
@@ -539,7 +550,7 @@ class OrderFacadeIntegrationTest extends IntegrationTest {
         assertThat(score3).isEqualTo(item3.getQuantity());
 
         // 외부 플랫품 이벤트 리스너 동작 확인
-        verify(externalTransmissionService, timeout(10_000).times(1)).sendOrderData(any(DomainOrder.class));
+        verifySentOnce(orders.get(orders.size() - 1));
     }
 
 
@@ -587,12 +598,9 @@ class OrderFacadeIntegrationTest extends IntegrationTest {
         assertThat(orderNumber).isNotNull();
         assertThat(orderNumber).isNotEmpty();
 
-        LocalDateTime now = LocalDateTime.now();
-        String expectedPrefix = String.format("{0}{1}{2}", now.getYear(), now.getMonth(), now.getDayOfMonth());
-
-        // 주문번호 형식 확인
-        assertThat(orderNumber).startsWith(expectedPrefix);
-        assertThat(orderNumber.length()).isGreaterThanOrEqualTo(expectedPrefix.length() + 8);  // 8자리 난수 포함
+        // 주문번호 형식 확인: 날짜(yyyyMMdd) + 영문 대문자·숫자 12자리
+        assertThat(orderNumber).startsWith(LocalDate.now().format(DATE_FORMATTER));
+        assertThat(orderNumber).matches("\\d{8}[0-9A-F]{12}");
     }
 
     @Test
