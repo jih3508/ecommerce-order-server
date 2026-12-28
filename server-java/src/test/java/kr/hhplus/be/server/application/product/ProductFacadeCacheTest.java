@@ -2,6 +2,7 @@ package kr.hhplus.be.server.application.product;
 
 import kr.hhplus.be.server.domain.product.model.DomainProductRank;
 import kr.hhplus.be.server.domain.product.service.ProductRankService;
+import kr.hhplus.be.server.infrastructure.product.entity.ProductCategory;
 import kr.hhplus.be.server.support.RedisCleanup;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -14,9 +15,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 @SpringBootTest
@@ -54,6 +57,25 @@ class ProductFacadeCacheTest{
 
         // then: 서비스는 한 번만 호출되어야 함 (캐시가 적용되었기 때문)
         verify(productRankService, times(1)).todayProductRank();
+    }
+
+    @Test
+    @DisplayName("캐시에서 읽은 상품 랭킹도 원래 타입과 값으로 돌아온다")
+    public void 상품_랭킹_캐시_역직렬화() {
+        // given: 비어 있지 않은 랭킹
+        DomainProductRank rank = DomainProductRank.builder()
+                .productId(1L).productName("상품1").price(new BigDecimal("1000"))
+                .category(ProductCategory.FOOD).rank(1).totalQuantity(150)
+                .build();
+        when(productRankService.todayProductRank()).thenReturn(List.of(rank));
+        productFacade.todayProductRank(); // 캐시 저장
+
+        // when: 캐시에서 조회
+        List<DomainProductRank> cached = productFacade.todayProductRank();
+
+        // then
+        verify(productRankService, times(1)).todayProductRank();
+        assertThat(cached.get(0)).usingRecursiveComparison().isEqualTo(rank);
     }
 
 }

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.jsontype.impl.LaissezFaireSubTypeValidator;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import kr.hhplus.be.server.domain.product.model.DomainProductRank;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,11 +14,13 @@ import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSerializer;
+import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Configuration
@@ -50,7 +53,13 @@ public class CacheConfig {
         Map<String, RedisCacheConfiguration> cacheConfigurations = new HashMap<>();
 
         // 상품 랭킹 캐시: 25시간 유효 = 1일 + 1시간
-        cacheConfigurations.put("productRanks", redisCacheConfiguration().entryTtl(Duration.ofHours(25)));
+        // 타입 정보 없이 저장하면 캐시에서 읽을 때 LinkedHashMap으로 풀려 ClassCastException이 난다. 읽을 타입을 직접 지정한다
+        ObjectMapper rankMapper = new ObjectMapper();
+        Jackson2JsonRedisSerializer<List<DomainProductRank>> rankSerializer = new Jackson2JsonRedisSerializer<>(
+                rankMapper, rankMapper.getTypeFactory().constructCollectionType(List.class, DomainProductRank.class));
+        cacheConfigurations.put("productRanks", redisCacheConfiguration()
+                .entryTtl(Duration.ofHours(25))
+                .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(rankSerializer)));
 
         // 상위 상품 캐시: 100시간 = 3일 + 4시간
         cacheConfigurations.put("topProducts", redisCacheConfiguration().entryTtl(Duration.ofHours(100)));
